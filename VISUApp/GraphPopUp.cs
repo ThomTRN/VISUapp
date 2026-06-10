@@ -28,6 +28,24 @@ namespace VISUApp
         {
             perimeterComboBox.SelectedIndex = 0;
             labelTest.Text = id;
+            SetupValues();
+        }
+
+        public void SetupValues()
+        {
+            //PLACEHOLDER: ONLY FOR TESTS PURPOSES IT WILL BE CHANGED, BUT THE SWITCH WILL REMAIN OVERALL
+            switch (id)
+            {
+                case "id1":
+                    yearMaxUpDown.Maximum = 2025;
+                    break;
+                case "id2":
+                    yearMaxUpDown.Maximum = 1967;
+                    break;
+                default:
+                    break;
+
+            }
         }
 
         private void perimeterComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -59,8 +77,6 @@ namespace VISUApp
             {
                 graphPictureBox.Image.Save(saveFileDialog.FileName);
             }
-
-            //graphPictureBox.Image.Save(filePath);
         }
     }
 }
