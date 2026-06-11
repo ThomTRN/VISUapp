@@ -69,10 +69,19 @@ namespace VISUApp
                 panel.Controls.Add(label);
                 panel.Controls.Add(labelDesc);
                 panel.Controls.Add(pictureBox);
-                //TODO : Take children into accountability
+                
                 panel.MouseEnter += new EventHandler(panel_MouseEnter);
                 panel.MouseLeave += new EventHandler(panel_MouseLeave);
                 panel.Click += new EventHandler(panel_OnClick);
+
+                foreach (Control child in panel.Controls)
+                {
+                    child.MouseEnter += panel_MouseEnter;
+                    child.MouseLeave += panel_MouseLeave;
+                    child.Click += panel_OnClick;
+                }
+
+
                 mainPanel.Controls.Add(panel);
 
                 currentY += 210;
@@ -86,7 +95,13 @@ namespace VISUApp
 
         public void panel_OnClick(object? sender, EventArgs e)
         {
-            if (!(sender is Panel panel)) return;
+            Panel? panel = sender as Panel;
+            if (panel == null && sender is Control control)
+            {
+                panel = control.Parent as Panel;
+            }
+
+            if (panel == null) return;
 
             GraphPopUp g = new GraphPopUp(panel.Name);
             g.Show();
