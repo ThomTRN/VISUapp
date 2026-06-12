@@ -14,30 +14,45 @@ import csv
 #     file = pandas.read_csv(file_path)
 #     print(file)
 
-#Pour le fichier de qualité de l'air, on ne garde que les colonnes qui nous intéressent
+##Pour le fichier de qualité de l'air, on ne garde que les colonnes qui nous intéressent
   
 Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_o3","code_pm10","code_pm25"
-base_polution = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
-base_polution.to_csv(os.path.join('Python-files', 'CSV-Files', 'base_polution_final.csv'))
-base_polution_final = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'base_polution_final.csv'), index_col=False)
-#print(base_polution_final.head(4))
+base_poluttion = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
+base_poluttion.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'))
 
-# Pour les fichiers de météo, on mixe toute les fichiers en un seul. 
-Weather_Data = "AAAAMMJJ","RR","TX","TM","TN","FF2M"
-Weather_Data_Other = "ORAG","AAAAMMJJ","HNEIGEF"
+
+##Pour les fichiers de météo, on mixe toute les fichiers en un seul. (Penser a ajouter les fichiers manquants)
+Weather_Data = "NOM_USUEL","AAAAMMJJ","RR","TX","TM","TN","FF2M"
+Weather_Data_Other = "NOM_USUEL","ORAG","AAAAMMJJ","HNEIGEF"
 Weather_files = os.listdir(os.path.join('Python-files', 'CSV-Files','Weather'))
 base_meteo = []
+base_meteo_other = []
 for name in Weather_files:
-    if name.find("autres")!= -1:
+    if "autre" in name:
         currentData = Weather_Data_Other
         current_file = pandas.read_csv(os.path.join('Python-files','CSV-Files','Weather',name),usecols=currentData, sep=';')
-        print(name)
-        print(current_file)
-        base_meteo.append(current_file)
+        base_meteo_other.append(current_file)
     else:
         currentData = Weather_Data
         current_file = pandas.read_csv(os.path.join('Python-files','CSV-Files','Weather',name),usecols=currentData, sep=';')
-        print(current_file)
         base_meteo.append(current_file)
-base_meteo = pandas.concat(base_meteo, ignore_index=True)
+
+base_meteo = pandas.concat(base_meteo, ignore_index=True) 
+base_meteo_other = pandas.concat(base_meteo_other, ignore_index=True) 
+
 print(base_meteo)
+
+print(base_meteo_other)
+
+base_meteo.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'Base_meteo.csv'), index=False)
+base_meteo_other.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'Base_meteo_other.csv'), index=False)
+
+#Pour la base de donnée risque     
+
+risque_col = "cod_commune", "lib_commune", "lib_risque", 
+base_risque = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'gaspar', 'risq_gaspar.csv'), usecols=risque_col, sep=';')
+catastrophe_col = "code_commune", "libelle_commune", "lib_risque_jo", "date_debut", "date_fin"
+base_catastrophe = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'gaspar','catnat_gaspar.csv'), usecols=catastrophe_col, sep=';')
+
+base_risque.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_risque.csv'))
+base_catastrophe.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_catastrophe.csv'))

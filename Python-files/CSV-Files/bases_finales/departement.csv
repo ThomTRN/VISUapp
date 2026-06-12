@@ -1,0 +1,13 @@
+id,type,nom_departement,id_parent
+16,departement,Charente,,
+17,departement,Charente-Maritime
+19,departement,Corrèze,,
+23,departement,Creuse,,
+24,departement,Dordogne,,
+33,departement,Gironde,,
+40,departement,Landes,,
+47,departement,Lot-et-Garonne,,
+64,departement,Pyrénées-Atlantiques,,
+79,departement,Deux-Sèvres,,
+86,departement,Vienne,,
+87,departement,Haute-Vienne,,
