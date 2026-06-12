@@ -18,6 +18,7 @@ import csv
   
 Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_o3","code_pm10","code_pm25"
 base_poluttion = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
+base_poluttion = base_poluttion.drop_duplicates()
 base_poluttion.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'))
 
 
@@ -38,7 +39,10 @@ for name in Weather_files:
         base_meteo.append(current_file)
 
 base_meteo = pandas.concat(base_meteo, ignore_index=True) 
-base_meteo_other = pandas.concat(base_meteo_other, ignore_index=True) 
+base_meteo_other = pandas.concat(base_meteo_other, ignore_index=True)
+
+base_meteo = base_meteo.drop_duplicates()
+base_meteo_other = base_meteo_other.drop_duplicates()
 
 print(base_meteo)
 
@@ -53,6 +57,9 @@ risque_col = "cod_commune", "lib_commune", "lib_risque",
 base_risque = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'gaspar', 'risq_gaspar.csv'), usecols=risque_col, sep=';')
 catastrophe_col = "code_commune", "libelle_commune", "lib_risque_jo", "date_debut", "date_fin"
 base_catastrophe = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'gaspar','catnat_gaspar.csv'), usecols=catastrophe_col, sep=';')
+
+base_risque = base_risque.drop_duplicates()
+base_catastrophe = base_catastrophe.drop_duplicates()
 
 base_risque.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_risque.csv'))
 base_catastrophe.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_catastrophe.csv'))
