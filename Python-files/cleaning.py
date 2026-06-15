@@ -17,9 +17,15 @@ import csv
 ##Pour le fichier de qualité de l'air, on ne garde que les colonnes qui nous intéressent
   
 Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_o3","code_pm10","code_pm25"
-base_poluttion = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
-base_poluttion = base_poluttion.drop_duplicates()
-base_poluttion.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'))
+base_poluttion_temp = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
+base_poluttion_temp = base_poluttion_temp.drop_duplicates()
+departements_codes = [
+    '16', '17', '19', '23', '24', '33', 
+    '40', '47', '64', '79', '86', '87'
+]
+#On transforme en str, puis on prend les deux premier chiffres et on s'assure que ce soit dans les trucs qu'on veut et voilà
+base_pollution = base_poluttion_temp[base_poluttion_temp['code_zone'].astype(str).str[:2].isin(departements_codes)]
+base_pollution.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'))
 
 
 ##Pour les fichiers de météo, on mixe toute les fichiers en un seul. (Penser a ajouter les fichiers manquants)
