@@ -399,6 +399,10 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 
+#Files
+Python-files/test-graph.py
+Python-files/test2-graph.py
+
 ### VisualStudio ###
 
 # User-specific files
