@@ -29,8 +29,8 @@ base_pollution.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales',
 
 
 ##Pour les fichiers de météo, on mixe toute les fichiers en un seul. (Penser a ajouter les fichiers manquants)
-Weather_Data = "NOM_USUEL","AAAAMMJJ","RR","TX","TM","TN","FF2M"
-Weather_Data_Other = "NOM_USUEL","ORAG","AAAAMMJJ","HNEIGEF"
+Weather_Data = "NUM_POSTE","NOM_USUEL","AAAAMMJJ","RR","TX","TM","TN","FF2M"
+Weather_Data_Other = "NUM_POSTE","NOM_USUEL","ORAG","AAAAMMJJ","HNEIGEF"
 Weather_files = os.listdir(os.path.join('Python-files', 'CSV-Files','Weather'))
 base_meteo = []
 base_meteo_other = []
@@ -50,6 +50,9 @@ base_meteo_other = pandas.concat(base_meteo_other, ignore_index=True)
 base_meteo = base_meteo.drop_duplicates()
 base_meteo_other = base_meteo_other.drop_duplicates()
 
+base_meteo = base_meteo[base_meteo['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
+base_meteo_other = base_meteo_other[base_meteo_other['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
+
 print(base_meteo)
 
 print(base_meteo_other)
@@ -66,6 +69,9 @@ base_catastrophe = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ga
 
 base_risque = base_risque.drop_duplicates()
 base_catastrophe = base_catastrophe.drop_duplicates()
+
+base_risque = base_risque[base_risque['cod_commune'].astype(str).str[:2].isin(departements_codes)]
+base_catastrophe = base_catastrophe[base_catastrophe['code_commune'].astype(str).str[:2].isin(departements_codes)]
 
 base_risque.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_risque.csv'))
 base_catastrophe.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_catastrophe.csv'))
