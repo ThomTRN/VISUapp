@@ -152,10 +152,7 @@
             generationButton.TabIndex = 9;
             generationButton.Text = "Générer";
             generationButton.UseVisualStyleBackColor = true;
-<<<<<<< HEAD
             generationButton.Click += generationButton_Click;
-=======
->>>>>>> 64182351c60f2a73de9b150a87423a54889ebfa2
             // 
             // labelTest
             // 
