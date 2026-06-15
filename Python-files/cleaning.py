@@ -29,7 +29,7 @@ base_pollution.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales',
 
 
 ##Pour les fichiers de météo, on mixe toute les fichiers en un seul. (Penser a ajouter les fichiers manquants)
-Weather_Data = "NUM_POSTE","NOM_USUEL","AAAAMMJJ","RR","TX","TM","TN","FF2M"
+Weather_Data = "NUM_POSTE","NOM_USUEL","AAAAMMJJ","RR","TM","FF2M"
 Weather_Data_Other = "NUM_POSTE","NOM_USUEL","ORAG","AAAAMMJJ","HNEIGEF"
 Weather_files = os.listdir(os.path.join('Python-files', 'CSV-Files','Weather'))
 base_meteo = []
@@ -75,3 +75,6 @@ base_catastrophe = base_catastrophe[base_catastrophe['code_commune'].astype(str)
 
 base_risque.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_risque.csv'))
 base_catastrophe.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_catastrophe.csv'))
+
+
+# transformer les noms des villes en minuscule dans les csv meteo et meto_other
