@@ -17,10 +17,12 @@ namespace VISUApp
         int[] years;
         string[] cities;
         string[] departments;
+
         private readonly string cmdStr;
         private string tempFolder;
         private string pythonPath;
         private string fileName;
+
 
         public GraphPopUp(string id)
         {
