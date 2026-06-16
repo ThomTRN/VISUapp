@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,14 +24,13 @@ namespace VISUApp
         private string pythonPath;
         private string fileName;
 
-
         public GraphPopUp(string id)
         {
             InitializeComponent();
             this.id = id;
             cmdStr = "cmd.exe";
-            pythonPath = @"..\Python-files\";
-            tempFolder = "C:/Temp/";
+            pythonPath = "";
+            tempFolder = @"C:/Temp/";
             Start();
         }
 
@@ -44,21 +44,39 @@ namespace VISUApp
 
         public void SetupValues()
         {
+            string exeDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            DirectoryInfo di = new DirectoryInfo(exeDirectory);
+
+            while (di != null && !Directory.Exists(Path.Combine(di.FullName, "Python-files")))
+            {
+                di = di.Parent;
+            }
+
+            if (di == null)
+            {
+                MessageBox.Show("Impossible de trouver le dossier 'Python-files'. Vérifiez l'arborescence.", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            string pythonFolder = Path.Combine(di.FullName, "Python-files");
+            pythonFolder = @pythonFolder;
+
             switch (id)
             {
                 case "id1":
                     yearMaxUpDown.Maximum = 2025;
-                    fileName = "Graph-Camembert.png";
-                    pythonPath += "test-graph.py";
+                    fileName = "Graph-Radar.png";
+                    string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
+                    pythonPath = $"\"{scriptPath1}\" \"Frédéric*Chopin\""; //the '*' split the name so if a name contains a ' ' or '-' it could be easier to split correctly
                     break;
                 case "id2":
                     yearMaxUpDown.Maximum = 1967;
                     fileName = "Graph-Radar.png";
-                    pythonPath += "test2-graph.py";
+                    string scriptPath2 = Path.Combine(pythonFolder, "radar_chart_air.py");
+                    pythonPath = $"\"{scriptPath2}\" \"Antonio*Vivaldi\" \"Frédéric*Chopin\"";
                     break;
                 default:
                     break;
-
             }
         }
 
@@ -107,10 +125,18 @@ namespace VISUApp
 
         private Process GenerateCmd()
         {
-            Process cmd = new();
+            Process cmd = new Process();
+
+            cmd.StartInfo.Arguments = $"/c python {pythonPath}";
+            cmd.StartInfo.EnvironmentVariables["PYTHONUTF8"] = "1";
+            cmd.StartInfo.StandardOutputEncoding = Encoding.UTF8;
+            cmd.StartInfo.StandardErrorEncoding = Encoding.UTF8;
+
             cmd.StartInfo.FileName = cmdStr;
             cmd.StartInfo.RedirectStandardInput = true;
             cmd.StartInfo.RedirectStandardOutput = true;
+            cmd.StartInfo.RedirectStandardError = true;
+
             cmd.StartInfo.CreateNoWindow = true;
             cmd.StartInfo.UseShellExecute = false;
             cmd.Start();
@@ -124,9 +150,17 @@ namespace VISUApp
 
         private static void CmdAction(string line, Process cmd)
         {
+            cmd.StandardInput.WriteLine("chcp 65001");
+
+
             cmd.StandardInput.WriteLine(line);
+            cmd.StandardInput.WriteLine("exit");
             cmd.StandardInput.Flush();
             cmd.StandardInput.Close();
+
+            string output = cmd.StandardOutput.ReadToEnd();
+            string error = cmd.StandardError.ReadToEnd();
+
             cmd.WaitForExit();
         }
     }

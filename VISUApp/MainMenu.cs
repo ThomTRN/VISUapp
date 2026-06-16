@@ -103,6 +103,18 @@ namespace VISUApp
 
             if (panel == null) return;
 
+            var formsToDispose = Application.OpenForms.Cast<Form>()
+                                                          .Where(f => f.Name == "GraphPopUp")
+                                                          .ToList();
+
+            foreach (Form frm in formsToDispose)
+            {
+                if (frm.Name == "GraphPopUp")
+                {
+                    frm.Dispose();
+                }
+            }
+
             GraphPopUp g = new GraphPopUp(panel.Name);
             g.Show();
         }
