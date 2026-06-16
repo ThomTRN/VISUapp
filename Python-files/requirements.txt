@@ -4,7 +4,7 @@ scipy
 jupyter
 
 # Les interactions
-                       ipympl
+ipympl
 
 # Sequence 5
 pymssql
@@ -25,3 +25,4 @@ scikit-learn
 
 # Ajout pour la SAE 
 pyodbc
+sankeyflow
