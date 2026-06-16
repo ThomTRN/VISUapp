@@ -16,7 +16,7 @@ import csv
 
 ##Pour le fichier de qualité de l'air, on ne garde que les colonnes qui nous intéressent
   
-Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_o3","code_pm10","code_pm25"
+Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_pm25"
 base_poluttion_temp = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
 base_poluttion_temp = base_poluttion_temp.drop_duplicates()
 departements_codes = [
@@ -49,6 +49,9 @@ base_meteo_other = pandas.concat(base_meteo_other, ignore_index=True)
 
 base_meteo = base_meteo.drop_duplicates()
 base_meteo_other = base_meteo_other.drop_duplicates()
+
+base_meteo.dropna(subset=["RR", "TM", "FF2M"], how="all", inplace=True)
+base_meteo_other.dropna(subset=["HNEIGEF", "ORAG"], how="all", inplace=True)
 
 base_meteo = base_meteo[base_meteo['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
 base_meteo_other = base_meteo_other[base_meteo_other['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
