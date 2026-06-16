@@ -1,5 +1,5 @@
 import os
-
+from sqlalchemy import text
 import matplotlib.pyplot as plt
 import pandas
 import sqlalchemy as sa
@@ -8,14 +8,10 @@ from sqlalchemy import create_engine
 import urllib.parse
 import csv
 
-# fichiers = os.listdir(os.path.join('Python-files', 'CSV-Files'))
-# for i in fichiers:
-#     file_path = os.path.join('Python-files', 'CSV-Files', i)
-#     file = pandas.read_csv(file_path)
-#     print(file)
-
 ##Pour le fichier de qualité de l'air, on ne garde que les colonnes qui nous intéressent
-  
+
+
+
 Polution_Data = "date_ech","code_qual","type_zone","code_zone","lib_zone","code_no2","code_so2","code_pm25"
 base_poluttion_temp = pandas.read_csv(os.path.join('Python-files', 'CSV-Files', 'ind_nouvelle_aquitaine.csv'), usecols=Polution_Data)
 base_poluttion_temp = base_poluttion_temp.drop_duplicates()
@@ -56,9 +52,30 @@ base_meteo_other.dropna(subset=["HNEIGEF", "ORAG"], how="all", inplace=True)
 base_meteo = base_meteo[base_meteo['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
 base_meteo_other = base_meteo_other[base_meteo_other['NUM_POSTE'].astype(str).str[:2].isin(departements_codes)]
 
-print(base_meteo)
+base_meteo_other['AAAAMMJJ'] = base_meteo_other['AAAAMMJJ'].astype(str)
 
-print(base_meteo_other)
+base_meteo_other['date_temp'] = pandas.to_datetime(base_meteo_other['AAAAMMJJ'], format='%Y%m%d', errors='coerce')
+
+base_meteo_other = base_meteo_other[base_meteo_other['date_temp'].dt.month %2 ==0]
+
+base_meteo_other = base_meteo_other.drop(columns=['date_temp'])
+
+base_meteo_other = base_meteo_other.reset_index(drop=True)
+
+base_meteo['AAAAMMJJ'] = base_meteo['AAAAMMJJ'].astype(str)
+
+base_meteo['date_temp'] = pandas.to_datetime(base_meteo['AAAAMMJJ'], format='%Y%m%d', errors='coerce')
+
+base_meteo = base_meteo[base_meteo['date_temp'].dt.month % 2 == 0]
+
+base_meteo = base_meteo.drop(columns=['date_temp'])
+
+base_meteo = base_meteo.reset_index(drop=True)
+
+
+
+#On transformer en CSV
+
 
 base_meteo.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'Base_meteo.csv'), index=False)
 base_meteo_other.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'Base_meteo_other.csv'), index=False)
@@ -75,9 +92,10 @@ base_catastrophe = base_catastrophe.drop_duplicates()
 
 base_risque = base_risque[base_risque['cod_commune'].astype(str).str[:2].isin(departements_codes)]
 base_catastrophe = base_catastrophe[base_catastrophe['code_commune'].astype(str).str[:2].isin(departements_codes)]
+base_catastrophe = base_catastrophe.dropna(subset=['date_debut', 'date_fin'])
+base_catastrophe = base_catastrophe.reset_index(drop=True)
 
 base_risque.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_risque.csv'))
 base_catastrophe.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_catastrophe.csv'))
 
-
-# transformer les noms des villes en minuscule dans les csv meteo et meto_other
+print('cleaning fini.')

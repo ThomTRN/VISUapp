@@ -12,10 +12,10 @@ from sqlalchemy import text
 
 #Importation of all of ours data bases.
 base_pollution = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'base_pollution_final.csv'))
-# base_meteo = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'Base_meteo.csv'))
-# base_meteo_other = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'Base_meteo_other.csv'))
+base_meteo = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'Base_meteo.csv'))
+base_meteo_other = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'Base_meteo_other.csv'))
 base_risque = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'base_risque.csv'))
-base_catastrophe = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'base_risque.csv'))
+base_catastrophe = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'base_catastrophe.csv'))
 base_departement = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bases_finales' ,'departement.csv'))
 
 
@@ -81,8 +81,9 @@ for i in range(len(base_departement['GEO_ID'])):
 
 sql = text("""INSERT INTO T_ZONE_GEOGRAPHIQUE_GEO (GEO_ID, GEO_TYPE, GEO_NOM, GEO_ID_PARENT) 
     VALUES (:id, :type, :nom, :parent_id)""")
-
-for i in range(4300):        
+communes_uniques = base_pollution[['code_zone', 'type_zone', 'lib_zone']].drop_duplicates().reset_index(drop=True)
+    
+for i in range(len(communes_uniques)):        
     geo_id = int(base_pollution['code_zone'][i])
     geo_type = base_pollution['type_zone'][i]
     geo_nom = base_pollution['lib_zone'][i]
@@ -115,62 +116,8 @@ for i in base_pollution.columns:
             
             conn.commit() 
             list_index[i]=variable    
-# sql = text("""INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) VALUES (:ind_id,:geo_id,:value,:date) """)
-# for i in range(len(base_pollution['date_ech'])):        
-#     with engine.connect() as conn:
-#         conn.execute(sql, {
-#             "ind_id": int(list_index['code_no2']),
-#             "geo_id": int(base_pollution['code_zone'][i]), 
-#             "value": int(base_pollution['code_no2'][i]), 
-#             "date": base_pollution['date_ech'][i]
-#         })
-#         conn.execute(sql, {
-#             "ind_id": int(list_index['code_so2']),
-#             "geo_id": int(base_pollution['code_zone'][i]), 
-#             "value": int(base_pollution['code_so2'][i]), 
-#             "date": base_pollution['date_ech'][i]
-#         })
-#         conn.execute(sql, {
-#             "ind_id": int(list_index['code_pm10']),
-#             "geo_id": int(base_pollution['code_zone'][i]), 
-#             "value": int(base_pollution['code_pm10'][i]), 
-#             "date": base_pollution['date_ech'][i]
-#         })
-#         conn.execute(sql, {
-#             "ind_id": int(list_index['code_o3']),
-#             "geo_id": int(base_pollution['code_zone'][i]), 
-#             "value": int(base_pollution['code_o3'][i]), 
-#             "date": base_pollution['date_ech'][i]
-#         })
-#         conn.execute(sql, {
 
-#         })
-#         conn.commit()
 
-sql = text("""
-    INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) 
-    VALUES (:ind_id, :geo_id, :value, :date) 
-""")
-
-params = []
-
-for i in range(len(base_pollution['date_ech'])):
-    geo_id = int(base_pollution['code_zone'][i])
-    date_ech = base_pollution['date_ech'][i]
-    
-    # On ajoute les 6 mesures d'un coup dans la liste
-    params.extend([
-        {"ind_id": int(list_index['code_no2']), "geo_id": geo_id, "value": int(base_pollution['code_no2'][i]), "date": date_ech},
-        {"ind_id": int(list_index['code_so2']), "geo_id": geo_id, "value": int(base_pollution['code_so2'][i]), "date": date_ech},
-        {"ind_id": int(list_index['code_pm10']), "geo_id": geo_id, "value": int(base_pollution['code_pm10'][i]), "date": date_ech},
-        {"ind_id": int(list_index['code_o3']), "geo_id": geo_id, "value": int(base_pollution['code_o3'][i]), "date": date_ech},
-        {"ind_id": int(list_index['code_pm25']), "geo_id": geo_id, "value": int(base_pollution['code_pm25'][i]), "date": date_ech},
-        {"ind_id": int(list_index['code_qual']), "geo_id": geo_id, "value": int(base_pollution['code_qual'][i]), "date": date_ech}
-    ])
-with engine.connect() as conn:
-
-    conn.execute(sql, params)
-    conn.commit()
 
 sql = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE) VALUES ('Risque')""")
 sql_select_single = text("""SELECT IND_ID FROM T_INDICATEUR_IND WHERE IND_TYPE = 'Risque'""")
@@ -181,15 +128,18 @@ with engine.connect() as conn:
     conn.commit()
 
 
-for i in range(len(base_risque['code_commune'])):
+for i in range(len(base_risque['cod_commune'])):
     sql = text("""INSERT INTO T_EVENEMENT_EVT (EVT_VALEUR, EVT_TITRE,IND_ID,GEO_ID , PRD_ID) VALUES (:valeur, null, :ind, :geo, null) """)
     with engine.connect() as conn:
-        conn.execute(sql, {
-            "valeur": base_risque['lib_risque'][i], 
-            "ind": variable, 
-            "geo": base_risque['cod_commune'][i]
-        })
-        conn.commit()
+        try:
+            conn.execute(sql, {
+                "valeur": str(base_risque['lib_risque'][i]), 
+                "ind": int(variable), 
+                "geo": int(base_risque['cod_commune'][i]) 
+            })
+            conn.commit()
+        except sa.exc.IntegrityError:
+            conn.rollback()
     
 
 sql = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE) VALUES ('Catastrophe')""")
@@ -198,14 +148,17 @@ with engine.connect() as conn:
     conn.commit()
     
     
-for i in range(len(base_catastrophe['code_commune'])):
+base_temporaire = base_catastrophe.drop_duplicates(subset=['date_debut', 'date_fin'], keep='first')
+base_temporaire = base_temporaire.reset_index(drop=True)
+for i in range(len(base_temporaire['code_commune'])):
     sql = text("""INSERT INTO T_PERIODE_PRD (PRD_DATE_DEBUT, PRD_DATE_FIN) VALUES (:debut, :fin)""")
     with engine.connect() as conn:
         conn.execute(sql, {
-            "debut": base_catastrophe["date_debut"][i],
-            "fin": base_catastrophe["date_fin"][i]
+            "debut": base_temporaire["date_debut"][i],
+            "fin": base_temporaire["date_fin"][i]
         })
         conn.commit()
+for i in range(len(base_catastrophe['code_commune'])):        
     sql = text("""INSERT INTO T_EVENEMENT_EVT (EVT_VALEUR, EVT_TITRE, IND_ID, GEO_ID, PRD_ID) VALUES (:valeur, :titre, :ind, :geo , :prd)""")
     with engine.connect() as conn:
         indicateur = conn.execute(text("""SELECT IND_ID FROM T_INDICATEUR_IND WHERE IND_TYPE='Catastrophe'""")).scalar()
@@ -214,30 +167,188 @@ for i in range(len(base_catastrophe['code_commune'])):
             "debut": base_catastrophe["date_debut"][i],
             "fin": base_catastrophe["date_fin"][i]
         }).scalar()
-        
-        conn.commit()
-        
-        conn.execute(sql, {
-            "valeur": base_catastrophe["lib_risque_jo"][i],
-            "titre": None,
-            "ind": indicateur,
-            "geo": base_catastrophe["code_commune"][i],
-            "prd": periode
+        try:
+            conn.execute(sql, {
+                "valeur": str(base_catastrophe["lib_risque_jo"][i]),
+                "titre": None,
+                "ind": int(indicateur),
+                "geo": int(base_catastrophe["code_commune"][i]),
+                "prd": int(periode)
+            })
+            conn.commit()
+            
+        except sa.exc.IntegrityError:
+            conn.rollback()
+            
+        except TypeError:
+            conn.rollback()
+
+rain = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE,IND_UNITE) VALUES ('Pluviométrie','mm')""")
+temperature = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE,IND_UNITE) VALUES ('Température Moyenne','°C')""")
+wind = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE,IND_UNITE) VALUES ('Vitesse Moyenne du vent','m/s')""")
+with engine.connect() as conn:
+    conn.execute(rain)
+    conn.execute(temperature)
+    conn.execute(wind)
+    conn.commit()
+
+
+
+list_index_meteo = {}
+unit_list = ['Pluviométrie', 'Température Moyenne', 'Vitesse Moyenne du vent']
+
+for i in unit_list:
+    sql_select_single = text("""SELECT IND_ID FROM T_INDICATEUR_IND WHERE IND_TYPE = :i""")  
+    with engine.connect() as conn:
+        variable = conn.execute(sql_select_single, {
+            "i": i, 
+        }).scalar()
+        conn.commit() 
+        list_index_meteo[i] = variable 
+
+
+sql_insert = text("""
+    INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) 
+    VALUES (:ind_id, :geo_id, :value, :date) 
+""")
+
+params = []
+
+for i in range(len(base_meteo['NUM_POSTE'])):
+    geo_id = str(base_meteo['NUM_POSTE'][i])[:5]
+    date_ech = str(base_meteo['AAAAMMJJ'][i])
+
+    value_rain = base_meteo['RR'][i]
+    val_sql_rr = float(value_rain) if pandas.notna(value_rain) else None
+    if pandas.notna(val_sql_rr):
+        params.append({
+            "ind_id": int(list_index_meteo['Pluviométrie']), 
+            "geo_id": geo_id, 
+            "value": val_sql_rr, 
+            "date": date_ech
         })
+        
+    # 2. Température Moyenne (TM)
+    value_temp = base_meteo['TM'][i]
+    val_sql_insert = float(value_temp) if pandas.notna(value_temp) else None
+        
+    if pandas.notna(value_temp):
+        params.append({
+            "ind_id": int(list_index_meteo['Température Moyenne']), 
+            "geo_id": geo_id, 
+            "value": val_sql_insert, 
+            "date": date_ech
+        })
+        
+    # 3. Vitesse Moyenne du vent (FF2M)
+    value_wind = base_meteo['FF2M'][i]
+    val_sql_insert = float(value_wind) if pandas.notna(value_wind) else None
+
+    if pandas.notna(val_sql_insert):
+        params.append({
+            "ind_id": int(list_index_meteo['Vitesse Moyenne du vent']), 
+            "geo_id": geo_id, 
+            "value": val_sql_insert, 
+            "date": date_ech
+        })
+with engine.connect() as conn:
+    conn.execute(sql_insert, params)
+    conn.commit()
+    
+#Pour base météo other : 
+
+
+
+snow = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE,IND_UNITE) VALUES ('Hauteur de neige','cm')""")
+Storm = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE,IND_UNITE) VALUES ('Orage',NULL)""")
+with engine.connect() as conn:
+    conn.execute(snow)
+    conn.execute(Storm)
+    conn.commit()
+
+
+
+list_index_meteo_other = {}
+unit_list = ['Hauteur de neige', 'Orage']
+
+for i in unit_list:
+    sql_select_single = text("""SELECT IND_ID FROM T_INDICATEUR_IND WHERE IND_TYPE = :i""")  
+    with engine.connect() as conn:
+        variable = conn.execute(sql_select_single, {
+            "i": i, 
+        }).scalar()
+        conn.commit() 
+        list_index_meteo_other[i] = variable 
+
+
+sql_insert = text("""
+    INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) 
+    VALUES (:ind_id, :geo_id, :value, :date) 
+""")
+
+params = []
+
+for i in range(len(base_meteo_other['NUM_POSTE'])):
+    geo_id = str(base_meteo_other['NUM_POSTE'][i])[:5]
+    date_ech = str(base_meteo_other['AAAAMMJJ'][i])
+
+ # 1. Hauteur de neige tombée.
+    value_snow = base_meteo_other['HNEIGEF'][i]
+
+    if pandas.notna(value_snow):
+        params.append({
+            "ind_id": int(list_index_meteo_other['Hauteur de neige']), 
+            "geo_id": geo_id, 
+            "value": float(value_snow), 
+            "date": date_ech
+        })
+if params:
+    with engine.connect() as conn:
+        conn.execute(sql_insert, params)
         conn.commit()
+        
+    # 2. Présence d'orage.
+    value_storm = base_meteo_other['ORAG'][i]
+    
+    if pandas.notna(value_storm):
+        params.append({
+            "ind_id": int(list_index_meteo_other['Orage']), 
+            "geo_id": geo_id, 
+            "value": float(value_storm), 
+            "date": date_ech
+        })
+    if len(params) >= 50_000:
+        with engine.connect() as conn:
+            conn.execute(sql, params)
+            conn.commit()
+        params = []
+        
+with engine.connect() as conn:
+    conn.execute(sql_insert, params)
+    conn.commit()
 
+sql = text("""
+    INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) 
+    VALUES (:ind_id, :geo_id, :value, :date) 
+""")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+params = []
+for i in range(0,len(base_pollution['date_ech']),3):
+    geo_id = int(base_pollution['code_zone'][i])
+    date_ech = base_pollution['date_ech'][i]
+    params.extend([
+        {"ind_id": int(list_index['code_no2']), "geo_id": geo_id, "value": int(base_pollution['code_no2'][i]), "date": date_ech},
+        {"ind_id": int(list_index['code_so2']), "geo_id": geo_id, "value": int(base_pollution['code_so2'][i]), "date": date_ech},
+        {"ind_id": int(list_index['code_pm25']), "geo_id": geo_id, "value": int(base_pollution['code_pm25'][i]), "date": date_ech},
+        {"ind_id": int(list_index['code_qual']), "geo_id": geo_id, "value": int(base_pollution['code_qual'][i]), "date": date_ech}
+    ])
+    if len(params) >= 50_000:
+        with engine.connect() as conn:
+            conn.execute(sql, params)
+            conn.commit()
+        params = []
+if params:
+    with engine.connect() as conn:
+        conn.execute(sql, params)
+        conn.commit()
+print("Après un temps qui se rapproche de l'infini nous y voilà")
