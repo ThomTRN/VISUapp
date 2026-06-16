@@ -59,7 +59,6 @@ namespace VISUApp
             }
 
             string pythonFolder = Path.Combine(di.FullName, "Python-files");
-            pythonFolder = @pythonFolder;
 
             switch (id)
             {
@@ -67,13 +66,13 @@ namespace VISUApp
                     yearMaxUpDown.Maximum = 2025;
                     fileName = "Graph-Radar.png";
                     string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
-                    pythonPath = $"\"{scriptPath1}\" \"Frédéric*Chopin\""; //the '*' split the name so if a name contains a ' ' or '-' it could be easier to split correctly
+                    pythonPath = $"\"{scriptPath1}\" \"Antonio*Vivaldi\" \"Frédéric*Chopin\""; //the '*' split the name so if a name contains a ' ' or '-' it could be easier to split correctly
                     break;
                 case "id2":
-                    yearMaxUpDown.Maximum = 1967;
-                    fileName = "Graph-Radar.png";
-                    string scriptPath2 = Path.Combine(pythonFolder, "radar_chart_air.py");
-                    pythonPath = $"\"{scriptPath2}\" \"Antonio*Vivaldi\" \"Frédéric*Chopin\"";
+                    yearMaxUpDown.Maximum = 2016;
+                    fileName = "Graph-Sankey.png";
+                    string scriptPath2 = Path.Combine(pythonFolder, "sankey_chart.py");
+                    pythonPath = $"\"{scriptPath2}\" \"Requiem\"";
                     break;
                 default:
                     break;
