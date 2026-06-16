@@ -19,10 +19,11 @@ departements_codes = [
     '16', '17', '19', '23', '24', '33', 
     '40', '47', '64', '79', '86', '87'
 ]
-#On transforme en str, puis on prend les deux premier chiffres et on s'assure que ce soit dans les trucs qu'on veut et voilà
-base_pollution = base_poluttion_temp[base_poluttion_temp['code_zone'].astype(str).str[:2].isin(departements_codes)]
-base_pollution.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'))
+base_pollution = base_poluttion_temp[base_poluttion_temp['code_zone'].astype(str).str[:2].isin(departements_codes)].copy()
 
+base_pollution['date_ech'] = pandas.to_datetime(base_pollution['date_ech'])
+base_pollution = base_pollution[base_pollution['date_ech'].dt.month % 2 == 0]
+base_pollution.to_csv(os.path.join('Python-files', 'CSV-Files', 'bases_finales', 'base_pollution_final.csv'), index=False)
 
 ##Pour les fichiers de météo, on mixe toute les fichiers en un seul. (Penser a ajouter les fichiers manquants)
 Weather_Data = "NUM_POSTE","NOM_USUEL","AAAAMMJJ","RR","TM","FF2M"
@@ -56,7 +57,7 @@ base_meteo_other['AAAAMMJJ'] = base_meteo_other['AAAAMMJJ'].astype(str)
 
 base_meteo_other['date_temp'] = pandas.to_datetime(base_meteo_other['AAAAMMJJ'], format='%Y%m%d', errors='coerce')
 
-base_meteo_other = base_meteo_other[base_meteo_other['date_temp'].dt.month %2 ==0]
+base_meteo_other = base_meteo_other[[base_meteo_other['date_temp'].dt.month %4 ==0] and (base_meteo_other['date_temp'].dt.day % 7 == 0)]
 
 base_meteo_other = base_meteo_other.drop(columns=['date_temp'])
 
@@ -66,7 +67,7 @@ base_meteo['AAAAMMJJ'] = base_meteo['AAAAMMJJ'].astype(str)
 
 base_meteo['date_temp'] = pandas.to_datetime(base_meteo['AAAAMMJJ'], format='%Y%m%d', errors='coerce')
 
-base_meteo = base_meteo[base_meteo['date_temp'].dt.month % 2 == 0]
+base_meteo = base_meteo[[base_meteo['date_temp'].dt.month % 4 == 0] and (base_meteo['date_temp'].dt.day % 7 == 0)]
 
 base_meteo = base_meteo.drop(columns=['date_temp'])
 
