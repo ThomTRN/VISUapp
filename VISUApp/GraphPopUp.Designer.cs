@@ -50,9 +50,9 @@
             // 
             graphPictureBox.BackColor = Color.White;
             graphPictureBox.Image = (Image)resources.GetObject("graphPictureBox.Image");
-            graphPictureBox.Location = new Point(9, 12);
+            graphPictureBox.Location = new Point(11, 10);
             graphPictureBox.Name = "graphPictureBox";
-            graphPictureBox.Size = new Size(256, 192);
+            graphPictureBox.Size = new Size(600, 281);
             graphPictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
             graphPictureBox.TabIndex = 0;
             graphPictureBox.TabStop = false;
@@ -60,7 +60,7 @@
             // yearMinUpDown
             // 
             yearMinUpDown.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            yearMinUpDown.Location = new Point(284, 57);
+            yearMinUpDown.Location = new Point(12, 324);
             yearMinUpDown.Maximum = new decimal(new int[] { 2026, 0, 0, 0 });
             yearMinUpDown.Minimum = new decimal(new int[] { 1901, 0, 0, 0 });
             yearMinUpDown.Name = "yearMinUpDown";
@@ -71,7 +71,7 @@
             // yearMaxUpDown
             // 
             yearMaxUpDown.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            yearMaxUpDown.Location = new Point(400, 57);
+            yearMaxUpDown.Location = new Point(129, 324);
             yearMaxUpDown.Maximum = new decimal(new int[] { 2026, 0, 0, 0 });
             yearMaxUpDown.Minimum = new decimal(new int[] { 1901, 0, 0, 0 });
             yearMaxUpDown.Name = "yearMaxUpDown";
@@ -84,7 +84,7 @@
             label1.AutoSize = true;
             label1.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold);
             label1.ForeColor = Color.White;
-            label1.Location = new Point(281, 31);
+            label1.Location = new Point(10, 302);
             label1.Name = "label1";
             label1.Size = new Size(100, 14);
             label1.TabIndex = 3;
@@ -95,7 +95,7 @@
             label2.AutoSize = true;
             label2.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold);
             label2.ForeColor = Color.White;
-            label2.Location = new Point(369, 61);
+            label2.Location = new Point(99, 326);
             label2.Name = "label2";
             label2.Size = new Size(13, 14);
             label2.TabIndex = 4;
@@ -106,7 +106,7 @@
             label3.AutoSize = true;
             label3.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold);
             label3.ForeColor = Color.White;
-            label3.Location = new Point(281, 108);
+            label3.Location = new Point(12, 361);
             label3.Name = "label3";
             label3.Size = new Size(58, 14);
             label3.TabIndex = 5;
@@ -117,7 +117,7 @@
             perimeterComboBox.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             perimeterComboBox.FormattingEnabled = true;
             perimeterComboBox.Items.AddRange(new object[] { "Régional", "Départemental", "Communal" });
-            perimeterComboBox.Location = new Point(284, 125);
+            perimeterComboBox.Location = new Point(12, 378);
             perimeterComboBox.Name = "perimeterComboBox";
             perimeterComboBox.Size = new Size(121, 22);
             perimeterComboBox.TabIndex = 6;
@@ -129,7 +129,7 @@
             label4.AutoSize = true;
             label4.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold);
             label4.ForeColor = Color.White;
-            label4.Location = new Point(284, 178);
+            label4.Location = new Point(12, 420);
             label4.Name = "label4";
             label4.Size = new Size(52, 14);
             label4.TabIndex = 7;
@@ -138,7 +138,7 @@
             // positionTextBox
             // 
             positionTextBox.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            positionTextBox.Location = new Point(286, 197);
+            positionTextBox.Location = new Point(12, 437);
             positionTextBox.Name = "positionTextBox";
             positionTextBox.Size = new Size(185, 22);
             positionTextBox.TabIndex = 8;
@@ -146,7 +146,7 @@
             // generationButton
             // 
             generationButton.Font = new Font("EloquentJFRegularPro", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            generationButton.Location = new Point(317, 247);
+            generationButton.Location = new Point(246, 320);
             generationButton.Name = "generationButton";
             generationButton.Size = new Size(126, 33);
             generationButton.TabIndex = 9;
@@ -159,7 +159,7 @@
             labelTest.AutoSize = true;
             labelTest.Font = new Font("Comic Sans MS", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
             labelTest.ForeColor = Color.White;
-            labelTest.Location = new Point(93, 246);
+            labelTest.Location = new Point(271, 370);
             labelTest.Name = "labelTest";
             labelTest.Size = new Size(74, 30);
             labelTest.TabIndex = 10;
@@ -168,7 +168,7 @@
             // saveButton
             // 
             saveButton.Font = new Font("EloquentJFRegularPro", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            saveButton.Location = new Point(317, 286);
+            saveButton.Location = new Point(246, 426);
             saveButton.Name = "saveButton";
             saveButton.Size = new Size(126, 33);
             saveButton.TabIndex = 11;
@@ -181,7 +181,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(222, 0, 0);
-            ClientSize = new Size(496, 345);
+            ClientSize = new Size(624, 477);
             Controls.Add(saveButton);
             Controls.Add(labelTest);
             Controls.Add(generationButton);
