@@ -15,6 +15,9 @@ namespace VISUApp
     public partial class GraphPopUp : Form
     {
         string id = "NAN";
+        string zone = "Régional";
+        string pythonFolder = "";
+        string position = "Nouvelle-Aquitaine";
         int[] years;
         string[] cities;
         string[] departments;
@@ -58,21 +61,17 @@ namespace VISUApp
                 return;
             }
 
-            string pythonFolder = Path.Combine(di.FullName, "Python-files");
+            pythonFolder = Path.Combine(di.FullName, "Python-files");
 
             switch (id)
             {
                 case "id1":
-                    yearMaxUpDown.Maximum = 2025;
+                    yearMaxUpDown.Maximum = 2026;
                     fileName = "Graph-Radar.png";
-                    string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
-                    pythonPath = $"\"{scriptPath1}\" \"Antonio*Vivaldi\" \"Frédéric*Chopin\""; //the '*' split the name so if a name contains a ' ' or '-' it could be easier to split correctly
                     break;
                 case "id2":
                     yearMaxUpDown.Maximum = 2016;
                     fileName = "Graph-Sankey.png";
-                    string scriptPath2 = Path.Combine(pythonFolder, "sankey_chart.py");
-                    pythonPath = $"\"{scriptPath2}\" \"Requiem\"";
                     break;
                 default:
                     break;
@@ -118,6 +117,21 @@ namespace VISUApp
         private void pythonLaunch()
         {
             Process cmd = GenerateCmd();
+            position = positionTextBox.Text;
+
+            zone = perimeterComboBox.Text;
+
+            switch (id)
+            {
+                case "id1":
+                    string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
+                    pythonPath = $"\"{scriptPath1}\" \"{yearMinUpDown.Value}\" \"{yearMaxUpDown.Value}\" \"{position}\" \"{zone}\"";
+                    break;
+                case "id2":
+                    string scriptPath2 = Path.Combine(pythonFolder, "sankey_chart.py");
+                    pythonPath = $"\"{scriptPath2}\" \"Requiem\"";
+                    break;
+            }
             CmdAction("python " + pythonPath, cmd);
             ChangeImage();
         }
@@ -126,12 +140,11 @@ namespace VISUApp
         {
             Process cmd = new Process();
 
-            cmd.StartInfo.Arguments = $"/c python {pythonPath}";
             cmd.StartInfo.EnvironmentVariables["PYTHONUTF8"] = "1";
             cmd.StartInfo.StandardOutputEncoding = Encoding.UTF8;
             cmd.StartInfo.StandardErrorEncoding = Encoding.UTF8;
 
-            cmd.StartInfo.FileName = cmdStr;
+            cmd.StartInfo.FileName = cmdStr; // cmd.exe
             cmd.StartInfo.RedirectStandardInput = true;
             cmd.StartInfo.RedirectStandardOutput = true;
             cmd.StartInfo.RedirectStandardError = true;
@@ -150,8 +163,6 @@ namespace VISUApp
         private static void CmdAction(string line, Process cmd)
         {
             cmd.StandardInput.WriteLine("chcp 65001");
-
-
             cmd.StandardInput.WriteLine(line);
             cmd.StandardInput.WriteLine("exit");
             cmd.StandardInput.Flush();
@@ -161,6 +172,14 @@ namespace VISUApp
             string error = cmd.StandardError.ReadToEnd();
 
             cmd.WaitForExit();
+
+            if (!string.IsNullOrWhiteSpace(error) && error.Contains("Traceback"))
+            {
+                MessageBox.Show("Erreur dans le script Python :\n\n" + error,
+                                "Erreur Python",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+            }
         }
     }
 }

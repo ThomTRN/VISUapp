@@ -116,12 +116,12 @@
             // 
             perimeterComboBox.Font = new Font("Roboto SemiBold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             perimeterComboBox.FormattingEnabled = true;
-            perimeterComboBox.Items.AddRange(new object[] { "Régional", "Départemental", "Communal" });
+            perimeterComboBox.Items.AddRange(new object[] { "Regional", "Departemental", "Communal" });
             perimeterComboBox.Location = new Point(12, 378);
             perimeterComboBox.Name = "perimeterComboBox";
             perimeterComboBox.Size = new Size(121, 22);
             perimeterComboBox.TabIndex = 6;
-            perimeterComboBox.Text = "Régionnal";
+            perimeterComboBox.Text = "Regionnal";
             perimeterComboBox.SelectedIndexChanged += perimeterComboBox_SelectedIndexChanged;
             // 
             // label4

@@ -21,7 +21,7 @@ namespace VISUApp
         {
             InitializeComponent();
             y = mainPanel.Location.Y;
-            Card c = new("https://www.ville-vezinlecoquet.fr/medias/2020/11/grand-froid-canicule.jpg", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus et elit mollis, vulputate justo aliquet, eleifend urna. Proin pellentesque accumsan lorem vel pulvinar.", "Canicule", 1);
+            Card c = new("https://www.ville-vezinlecoquet.fr/medias/2020/11/grand-froid-canicule.jpg", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sit  amet nisi ipsum. Quisque vel enim et nisi laoreet sodales. Morbi  bibendum quam ante. Mauris dapibus laoreet magna, vel interdum ligula  congue ac. Integer et velit nec tortor dapibus posuere non at ex.  Suspendisse potenti. Quisque placerat pretium nunc, sit amet tincidunt  sem dapibus sed. Ut fringilla, nulla a condimentum placerat, felis mi  venenatis nunc, ac fringilla quam libero id ante.", "Canicule", 1);
             Card c2 = new("https://i.notretemps.com/1200x0/smart/2022/08/18/photo-orage-france.jpeg", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus et elit mollis, vulputate justo aliquet, eleifend urna. Proin pellentesque accumsan lorem vel pulvinar.", "Orage", 2);
             cards.Add(c);
             cards.Add(c2);

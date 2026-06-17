@@ -1,80 +1,89 @@
 import sqlalchemy as sa
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
 from IPython.display import display
 import os
-import sys, getopt
+import sys
 from sankeyflow import Sankey
 
-
-#Connect to the SQL Server
+#Connect to the SQL Server 
 psw = "ETD"
 server = "info-mssql-etd"
 user = "ETD"
-database = "NewClassique" #TODO: change to the current DB
-sql_sankey = """"""
+database = "Eq7_BDSaeFinal_Test"
 
+#Put an args to a string so we can use it later 
+#city = sys.argv[1]
 
-#Put an args to a string so we can use it later
-type = sys.argv[1]
-
-#Loading of data
+#Loading of data 
 sql_sankey = f"""
-SELECT TypeOeuvre.libelléType AS Categorie, COUNT(Composition.codeComposition) AS NombreCompositions, prénomMusicien, nomMusicien
-FROM Musicien
-INNER JOIN Composer ON Musicien.codeMusicien = Composer.codeMusicien
-INNER JOIN Oeuvre ON Composer.codeOeuvre = Oeuvre.codeOeuvre
-INNER JOIN Composition ON Oeuvre.codeOeuvre = Composition.codeOeuvre
-INNER JOIN TypeOeuvre ON Oeuvre.codeType = TypeOeuvre.codeType
-WHERE TypeOeuvre.libelléType = '{type}'
-GROUP BY TypeOeuvre.codeType, TypeOeuvre.libelléType, nomMusicien, prénomMusicien
+SELECT 
+    EVT_VALEUR, 
+    T_ZONE_GEOGRAPHIQUE_GEO.GEO_NOM,
+    COUNT(*) AS Nombre_Evenements,
+	T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT
+FROM dbo.T_EVENEMENT_EVT
+INNER JOIN dbo.T_ZONE_GEOGRAPHIQUE_GEO 
+    ON dbo.T_EVENEMENT_EVT.GEO_ID = T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID
+WHERE EVT_VALEUR = 'Tempête'
+GROUP BY 
+    EVT_VALEUR, 
+    T_ZONE_GEOGRAPHIQUE_GEO.GEO_NOM,
+	T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT
+ORDER BY T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT
 """
-    
 
+#Connect to the database
 engine = sa.create_engine(f'mssql+pymssql://{user}:{psw}@{server}/{database}')
 conn = engine.connect()
 
-#Loading the result into a dataframe
+#Loading the result into a dataframe 
 df_sankey = pd.read_sql(sql_sankey, conn)
 conn.close()
 
 display(df_sankey)
 
-values = df_sankey['NombreCompositions'].tolist()
-name = df_sankey['prénomMusicien'].tolist()
-lastName = df_sankey['nomMusicien'].tolist()
+
+
+values = df_sankey['Nombre_Evenements'].tolist()
+events = df_sankey[''].tolist()
 total = sum(values)
 
 plt.figure(figsize=(20, 10), dpi=144)
+
 nodes = [
-    [(type, sum(values))],
+    [("Nouvelle Aquitaine", total)],
 ]
 
-musicians_layer = []
 
-for i in range(0, len(values)):
-    nom_complet = f"{name[i]} {lastName[i]}"
-    musicians_layer.append((nom_complet, values[i]))
+events_layer = []
+flows = [
+    ((, "Nouvelle Aquitaine", total))
+]
 
-nodes.append(musicians_layer)
+for i in range(len(values)):
+    nameEvent = events[i]
+    valeurEvent = values[i]
+    
+    events_layer.append((nameEvent, valeurEvent))
+    
+    flows.append((city, nameEvent, valeurEvent))
 
-flows = []
-
-for i in range(0, len(values)):
-    nom_complet = f"{name[i]} {lastName[i]}"
-    flows.append((type, nom_complet, values[i]))
+nodes.append(events_layer)
 
 s = Sankey(
-    flows=flows,
-    nodes=nodes,
+    flows=flows
 )
-plt.title("Répartition des artistes qui ont composés sur un genre", fontsize=14, fontweight='bold', pad=30)
+
+
+plt.title(f"Répartition des événements naturels pour la ville de Nouvelle Aquitaine", fontsize=14, fontweight='bold', pad=30)
 s.draw()
+
 
 save_folder = r"C:\Temp"
 file_name = f"Graph-Sankey.png"
 chemin_complet = os.path.join(save_folder, file_name)
-plt.savefig(chemin_complet, dpi=300, bbox_inches='tight')
 
-#plt.show()
+
+plt.savefig(chemin_complet, dpi=300, bbox_inches='tight')
+plt.show()
