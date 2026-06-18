@@ -243,6 +243,77 @@ psw = "97exdweq"
 database = "Eq7_BDSaeFinal"
 engine = sa.create_engine(f'mssql+pymssql://{user}:{psw}@{server}/{database}')
 
+
+
+
+def piecewise_linear_regression(x,y,title):
+    segments = []
+    start_idx = 0
+    n = len(x)
+
+    anchor_point_x = None
+    anchor_point_y = None
+
+    while start_idx < n - 1:
+        best_end = start_idx + 1
+        best_slope, best_intercept, best_r = 0, 0, 0
+        is_valid = False
+        
+        for end_idx in range(start_idx + 2, n + 1):
+            x_sub = x[start_idx:end_idx]
+            y_sub = y[start_idx:end_idx]
+            
+            if anchor_point_x is None:
+                slope, intercept, r_value = linear_regression(x_sub, y_sub)
+            else:
+                slope, intercept, r_value = constrained_regression(x_sub, y_sub, anchor_point_x, anchor_point_y)
+                
+            if abs(r_value) >= 0.7:
+                best_end = end_idx
+                best_slope, best_intercept, best_r = slope, intercept, r_value
+                is_valid = True
+                
+        if is_valid:
+            x_end_segment = x[best_end - 1]
+            y_end_segment = best_slope * x_end_segment + best_intercept
+            
+            segments.append({
+                'indices': (start_idx, best_end),
+                'slope': best_slope, 'intercept': best_intercept, 'r_value': best_r
+            })
+            
+            anchor_point_x = x_end_segment
+            anchor_point_y = y_end_segment
+            start_idx = best_end - 1  
+        else:
+            start_idx += 1
+
+
+    plt.figure(figsize=(10, 6))
+    plt.scatter(x, y, color='black', zorder=5, label='Données')
+
+    colors = ['red', 'green', 'blue', 'purple', 'orange']
+
+    print("--- CONNECTED SEGMENTS FOUND ---")
+    for idx, seg in enumerate(segments):
+        deb, fin = seg['indices']
+        
+
+        x_trace = np.linspace(x[deb], x[fin-1], 100)
+        y_pred = seg['slope'] * x_trace + seg['intercept']
+        
+        label_text = f"Segment {idx+1} : R = {seg['r_value']:.2f}"
+        print(f"Segment {idx+1}: from {x[deb]} to {x[fin-1]} (R = {seg['r_value']:.2f})")
+        
+        plt.plot(x_trace, y_pred, color=colors[idx % len(colors)], linewidth=2.5, label=label_text)
+
+    plt.title(title)
+    plt.xlabel("Années")
+    plt.ylabel("Nombre de sécheresses")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
 sql = text("""SELECT COUNT(EVT_VALEUR) AS 'Nombre de sécheresse', YEAR(PRD_DATE_DEBUT) as annee FROM T_EVENEMENT_EVT as evt INNER JOIN T_PERIODE_PRD ON
 evt.PRD_ID=T_PERIODE_PRD.PRD_ID AND EVT_VALEUR='Sécheresse'
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS com ON evt.GEO_ID = com.GEO_ID
@@ -254,78 +325,22 @@ with engine.connect() as conn:
     data = pd.read_sql(sql, conn)   
 
 
-a, b, c = linear_regression(data['annee'], data['Nombre de sécheresse'])
-
-
 x = data['annee'].to_numpy(dtype=float)
 y = data['Nombre de sécheresse'].to_numpy(dtype=float)
+piecewise_linear_regression(x,y,"Nombre de sécheresses par an")
 
-segments = []
-start_idx = 0
-n = len(x)
+sql = text("""SELECT MSR_VALEUR, MSR_DATE FROM T_MESURE_MSR INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO
+           ON T_MESURE_MSR.GEO_ID=T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID AND GEO_NOM='Bordeaux'
+           INNER JOIN T_INDICATEUR_IND ON T_INDICATEUR_IND.IND_ID=T_MESURE_MSR.IND_ID
+           AND IND_TYPE='code_pm25'""")
 
-anchor_point_x = None
-anchor_point_y = None
+with engine.connect() as conn:
+    data = pd.read_sql(sql, conn)   
 
-while start_idx < n - 1:
-    best_end = start_idx + 1
-    best_slope, best_intercept, best_r = 0, 0, 0
-    is_valid = False
-    
-    for end_idx in range(start_idx + 2, n + 1):
-        x_sub = x[start_idx:end_idx]
-        y_sub = y[start_idx:end_idx]
-        
-        if anchor_point_x is None:
-            slope, intercept, r_value = linear_regression(x_sub, y_sub)
-        else:
-            slope, intercept, r_value = constrained_regression(x_sub, y_sub, anchor_point_x, anchor_point_y)
-            
-        if abs(r_value) >= 0.7:
-            best_end = end_idx
-            best_slope, best_intercept, best_r = slope, intercept, r_value
-            is_valid = True
-            
-    if is_valid:
-        x_end_segment = x[best_end - 1]
-        y_end_segment = best_slope * x_end_segment + best_intercept
-        
-        segments.append({
-            'indices': (start_idx, best_end),
-            'slope': best_slope, 'intercept': best_intercept, 'r_value': best_r
-        })
-        
-        anchor_point_x = x_end_segment
-        anchor_point_y = y_end_segment
-        start_idx = best_end - 1  
-    else:
-        start_idx += 1
+y = data['MSR_VALEUR'].to_numpy(dtype=float)
+x = data['MSR_DATE'].to_numpy(dtype=float)
 
-
-plt.figure(figsize=(10, 6))
-plt.scatter(x, y, color='black', zorder=5, label='Données')
-
-colors = ['red', 'green', 'blue', 'purple', 'orange']
-
-print("--- CONNECTED SEGMENTS FOUND ---")
-for idx, seg in enumerate(segments):
-    deb, fin = seg['indices']
-    
-
-    x_trace = np.linspace(x[deb], x[fin-1], 100)
-    y_pred = seg['slope'] * x_trace + seg['intercept']
-    
-    label_text = f"Segment {idx+1} : R = {seg['r_value']:.2f}"
-    print(f"Segment {idx+1}: from {x[deb]} to {x[fin-1]} (R = {seg['r_value']:.2f})")
-    
-    plt.plot(x_trace, y_pred, color=colors[idx % len(colors)], linewidth=2.5, label=label_text)
-
-plt.title("Régression linéaire par morceau")
-plt.xlabel("Années")
-plt.ylabel("Nombre de sécheresses")
-plt.legend()
-plt.grid(True, alpha=0.3)
-plt.show()
+piecewise_linear_regression(x,y,"Code qualité pm25")
 
 val_min = np.min(y)
 q1 = np.percentile(y, 25)
