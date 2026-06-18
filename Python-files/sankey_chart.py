@@ -10,7 +10,7 @@ import sys, getopt
 psw = "ETD"
 server = "info-mssql-etd"
 user = "ETD"
-database = "Eq7_BDSaeFinal_Test"
+database = "Eq7_BDSaeFinal"
 args = []
 sql_sankey = []
 colors = ['#2b5c8f', "#F79413", "#D10404", "#0CB837", "#8E44AD", "#F1C40F"]

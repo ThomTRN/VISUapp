@@ -25,9 +25,9 @@ base_departement = pandas.read_csv(os.path.join('Python-files', 'CSV-Files','bas
 
 
 server = "info-mssql-etd"
-user = "ETD"
-psw = "ETD"
-database = "Eq7_BDSaeFinal"
+user = "etd07"
+psw = "97exdwea"
+database = "Eq7_BDSaeFinal_Test"
 engine = sa.create_engine(f'mssql+pymssql://{user}:{psw}@{server}/{database}')
 
 # #We clean our database to repopulate it : 
