@@ -230,7 +230,6 @@ def constrained_regression(x, y, x0, y0):
     """
     dx = x - x0
     dy = y - y0
-    # Calculation of the optimal slope under constraint
     denominator = sum(dx**2)
     if denominator == 0:
         slope = 0
@@ -238,7 +237,6 @@ def constrained_regression(x, y, x0, y0):
         slope = sum(dx * dy) / denominator
     intercept = y0 - slope * x0
     
-    # Calculation of the classic linear correlation coefficient (r) for this segment
     _, _, r_value = linear_regression(x, y)
     return slope, intercept, r_value
 
@@ -261,11 +259,8 @@ with engine.connect() as conn:
 
 
 a, b, c = linear_regression(data['annee'], data['Nombre de sécheresse'])
-plot_linear_regression(a, b, 1989, 2024, 100)
-plot_analysis(data['annee'], data['Nombre de sécheresse'])
 
 
-# Extract columns as NumPy arrays
 x = data['annee'].to_numpy(dtype=float)
 y = data['Nombre de sécheresse'].to_numpy(dtype=float)
 
@@ -273,7 +268,6 @@ segments = []
 start_idx = 0
 n = len(x)
 
-# Variables to store the mandatory anchor point
 anchor_point_x = None
 anchor_point_y = None
 
@@ -286,10 +280,8 @@ while start_idx < n - 1:
         x_sub = x[start_idx:end_idx]
         y_sub = y[start_idx:end_idx]
         
-        # If it's the first segment, standard regression
         if anchor_point_x is None:
             slope, intercept, r_value = linear_regression(x_sub, y_sub)
-        # Otherwise, force the line to snap to the previous point
         else:
             slope, intercept, r_value = constrained_regression(x_sub, y_sub, anchor_point_x, anchor_point_y)
             
@@ -299,7 +291,6 @@ while start_idx < n - 1:
             is_valid = True
             
     if is_valid:
-        # Determine the end of this segment to calculate the anchor point of the next one
         x_end_segment = x[best_end - 1]
         y_end_segment = best_slope * x_end_segment + best_intercept
         
@@ -308,17 +299,15 @@ while start_idx < n - 1:
             'slope': best_slope, 'intercept': best_intercept, 'r_value': best_r
         })
         
-        # The end point becomes the start point of the next segment
         anchor_point_x = x_end_segment
         anchor_point_y = y_end_segment
         start_idx = best_end - 1  
     else:
-        # Force progress if no segment is sufficiently correlated
         start_idx += 1
 
-# --- Plotting ---
+
 plt.figure(figsize=(10, 6))
-plt.scatter(x, y, color='black', zorder=5, label='Data')
+plt.scatter(x, y, color='black', zorder=5, label='Données')
 
 colors = ['red', 'green', 'blue', 'purple', 'orange']
 
@@ -326,7 +315,7 @@ print("--- CONNECTED SEGMENTS FOUND ---")
 for idx, seg in enumerate(segments):
     deb, fin = seg['indices']
     
-    # To ensure perfect visual continuity, we plot from the start year to the end year
+
     x_trace = np.linspace(x[deb], x[fin-1], 100)
     y_pred = seg['slope'] * x_trace + seg['intercept']
     
@@ -335,9 +324,29 @@ for idx, seg in enumerate(segments):
     
     plt.plot(x_trace, y_pred, color=colors[idx % len(colors)], linewidth=2.5, label=label_text)
 
-plt.title("Continuous Piecewise Regression (Connected lines, $|R| \geq 0.7$)")
-plt.xlabel("Years")
-plt.ylabel("Number of droughts")
+plt.title("Régression linéaire par morceau")
+plt.xlabel("Années")
+plt.ylabel("Nombre de sécheresses")
 plt.legend()
 plt.grid(True, alpha=0.3)
+plt.show()
+
+val_min = np.min(y)
+q1 = np.percentile(y, 25)
+med = np.median(y)
+q3 = np.percentile(y, 75)
+val_max = np.max(y)
+
+unequal_bins = [val_min, q1, med, q3, val_max]
+
+plt.figure(figsize=(10, 6))
+
+plt.hist(y, bins=unequal_bins, density=True, color='skyblue', edgecolor='black', alpha=0.8)
+
+plt.title("Distribution des données climatiques", fontsize=14, fontweight='bold')
+plt.xlabel("Nombre de sécheresses par an", fontsize=12)
+plt.ylabel("Densité", fontsize=12, fontweight='bold')
+
+plt.grid(axis='y', linestyle='--', alpha=0.5)
+    
 plt.show()
