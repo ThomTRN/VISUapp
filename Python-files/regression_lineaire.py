@@ -224,10 +224,6 @@ def plot_analysis(x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]):
 
 
 def constrained_regression(x, y, x0, y0):
-    """
-    Calculates the linear regression by forcing the line to pass through (x0, y0).
-    y - y0 = slope * (x - x0)
-    """
     dx = x - x0
     dy = y - y0
     denominator = sum(dx**2)
