@@ -62,11 +62,11 @@
             // 
             visuLogoLabel.AutoSize = true;
             visuLogoLabel.BackColor = Color.FromArgb(222, 0, 0);
-            visuLogoLabel.Font = new Font("Soliden Trial Black Exp", 24F, FontStyle.Bold);
+            visuLogoLabel.Font = new Font("Microsoft Sans Serif", 24F, FontStyle.Bold);
             visuLogoLabel.ForeColor = SystemColors.Control;
             visuLogoLabel.Location = new Point(876, 18);
             visuLogoLabel.Name = "visuLogoLabel";
-            visuLogoLabel.Size = new Size(120, 36);
+            visuLogoLabel.Size = new Size(125, 37);
             visuLogoLabel.TabIndex = 2;
             visuLogoLabel.Text = "V.I.S.U";
             // 

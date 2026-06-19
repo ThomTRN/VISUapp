@@ -341,3 +341,23 @@ y = data['MSR_VALEUR'].to_numpy(dtype=float)
 x = data['MSR_DATE'].to_numpy(dtype=float)
 
 piecewise_linear_regression(x,y,"Code qualité pm25")
+
+val_min = np.min(y)
+q1 = np.percentile(y, 25)
+med = np.median(y)
+q3 = np.percentile(y, 75)
+val_max = np.max(y)
+
+unequal_bins = [val_min, q1, med, q3, val_max]
+
+plt.figure(figsize=(10, 6))
+
+plt.hist(y, bins=unequal_bins, density=True, color='skyblue', edgecolor='black', alpha=0.8)
+
+plt.title("Distribution des données climatiques", fontsize=14, fontweight='bold')
+plt.xlabel("Nombre de sécheresses par an", fontsize=12)
+plt.ylabel("Densité", fontsize=12, fontweight='bold')
+
+plt.grid(axis='y', linestyle='--', alpha=0.5)
+    
+plt.show()

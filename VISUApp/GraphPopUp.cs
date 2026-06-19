@@ -16,24 +16,12 @@ namespace VISUApp
     public partial class GraphPopUp : Form
     {
         string id = "NAN";
-<<<<<<< HEAD
-<<<<<<< HEAD
-        int[] years;
-        string[] cities;
-        string[] departments;
-=======
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         string zone = "Régional";
         string eventString = "Tempête";
         string pythonFolder = "";
         string position = "Nouvelle-Aquitaine";
         string depId = "33";
         string[] catastropheList = ["Inondations et/ou Coulées de Boue", "Chocs Mécaniques liés à l'action des Vagues", "Inondations Remontée Nappe", "Mouvement de Terrain", "Sécheresse" ];
-<<<<<<< HEAD
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 
         private readonly string cmdStr;
         private string tempFolder;
@@ -79,13 +67,6 @@ namespace VISUApp
             switch (id)
             {
                 case "id1":
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    yearMaxUpDown.Maximum = 2025;
-=======
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
                     fileName = "Graph-Radar.png";
                     break;
                 case "id2":
@@ -103,24 +84,6 @@ namespace VISUApp
 
                     label4.Text = "Evenements";
                     fileName = "Graph-Sankey.png";
-                    break;
-                case "id3":
-                    positionTextBox.Visible = false;
-                    label4.Text = "Evenements";
-                    perimeterComboBox.SelectedIndex = 2;
-
-                    perimeterComboBox.Visible = false;
-                    label3.Visible = false;
-
-                    eventComboBox.Enabled = true;
-                    eventComboBox.Visible = true;
-                    eventComboBox.Items.Clear();
-                    foreach (string s in catastropheList)
-                    {
-                        eventComboBox.Items.Add(s);
-                    }
-                    eventComboBox.Text = eventComboBox.Items[0].ToString();
-                    fileName = "scatterPlot.png";
                     break;
                 case "id3":
                     positionTextBox.Visible = false;
@@ -199,12 +162,6 @@ namespace VISUApp
         private void pythonLaunch()
         {
             Process cmd = GenerateCmd();
-<<<<<<< HEAD
-<<<<<<< HEAD
-            CmdAction("python " + pythonPath, cmd);
-=======
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 
             switch (id)
             {
@@ -227,10 +184,6 @@ namespace VISUApp
             cmd.Start();
 
             CmdAction(cmd);
-<<<<<<< HEAD
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
             ChangeImage();
         }
 
@@ -242,20 +195,9 @@ namespace VISUApp
             cmd.StartInfo.StandardOutputEncoding = Encoding.UTF8;
             cmd.StartInfo.StandardErrorEncoding = Encoding.UTF8;
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-            cmd.StartInfo.FileName = cmdStr;
-            cmd.StartInfo.RedirectStandardInput = true;
-=======
             cmd.StartInfo.FileName = cmdStr; // powershell.exe
 
             cmd.StartInfo.RedirectStandardInput = false;
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
-            cmd.StartInfo.FileName = cmdStr; // powershell.exe
-
-            cmd.StartInfo.RedirectStandardInput = false;
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
             cmd.StartInfo.RedirectStandardOutput = true;
             cmd.StartInfo.RedirectStandardError = true;
 
@@ -272,29 +214,10 @@ namespace VISUApp
 
         private static void CmdAction(Process cmd)
         {
-<<<<<<< HEAD
-<<<<<<< HEAD
-            cmd.StandardInput.WriteLine("chcp 65001");
-
-
-            cmd.StandardInput.WriteLine(line);
-            cmd.StandardInput.WriteLine("exit");
-            cmd.StandardInput.Flush();
-            cmd.StandardInput.Close();
-
-=======
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
             string output = cmd.StandardOutput.ReadToEnd();
             string error = cmd.StandardError.ReadToEnd();
 
             cmd.WaitForExit();
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 
             if (!string.IsNullOrWhiteSpace(error) && error.Contains("Traceback"))
             {
@@ -305,10 +228,6 @@ namespace VISUApp
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Error);
             }
-<<<<<<< HEAD
->>>>>>> 1740894 (final C# update, all python are functionnal inside)
-=======
->>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         }
     }
 }
