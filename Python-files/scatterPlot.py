@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import sqlalchemy as sa
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -89,6 +90,8 @@ def main():
 if __name__ == "__main__":
     main()
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 import sqlalchemy as sa
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -194,4 +197,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883

@@ -22,6 +22,7 @@ namespace VISUApp
             InitializeComponent();
             y = mainPanel.Location.Y;
 <<<<<<< HEAD
+<<<<<<< HEAD
             Card c = new("https://www.ville-vezinlecoquet.fr/medias/2020/11/grand-froid-canicule.jpg", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus et elit mollis, vulputate justo aliquet, eleifend urna. Proin pellentesque accumsan lorem vel pulvinar.", "Canicule", 1);
             Card c2 = new("https://i.notretemps.com/1200x0/smart/2022/08/18/photo-orage-france.jpeg", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus et elit mollis, vulputate justo aliquet, eleifend urna. Proin pellentesque accumsan lorem vel pulvinar.", "Orage", 2);
 =======
@@ -29,6 +30,11 @@ namespace VISUApp
             Card c2 = new("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeRR4Q62Z7N22wcSDInNslp0OFjQm-c3WB3uxMQ7HM7Id6B1yOW49H3-ue&s=10", "Avec les enjeux du réchauffement climatique, de nombreux nouveaux sinistres existent désormais au sein de la Région, cela peut concerner jusqu'à 5000 communes pour certaines ! Ce graphique de vous permettra de mieux comprendre la répartition des sinistres dans la région, choissisez un sinistre et analysez le résultat.", "Sinistres et catastrophes", 2);
             Card c3 = new("https://cloudfront-eu-central-1.images.arcpublishing.com/leparisien/TF3MKSFN3JW4NW4GALBJ2DL3MQ.jpg", "Avec les enjeux du réchauffement climatique, de nombreux nouveaux sinistres existent désormais au sein de la Région, cela peut concerner jusqu'à 5000 communes pour certaines ! Ce graphique de vous permettra de mieux comprendre la fréquence des sinistres dans la région, choissisez un sinistre et analysez le résultat.", "Fréquences des catastrophes", 3);
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+            Card c = new("https://www.camfil.com/dfsmedia/baeefe6b74df44be8a2bccfb2c57af8e/38133-source/fotolia-98240623-subscription-monthly-l", "La pollution de l'air reste un enjeu sérieux de santé publique en Nouvelle-Aquitaine, que ce soit en ruralité ou en ville nous sommes tous concernés par ce phénomène. Ce graphique radar permet de comprendre cet enjeu dans la région que ce soit les particules fines ou encore des pollutions moins connues comme le dioxyde d'azote.", "Pollution de l'air", 1);
+            Card c2 = new("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeRR4Q62Z7N22wcSDInNslp0OFjQm-c3WB3uxMQ7HM7Id6B1yOW49H3-ue&s=10", "Avec les enjeux du réchauffement climatique, de nombreux nouveaux sinistres existent désormais au sein de la Région, cela peut concerner jusqu'à 5000 communes pour certaines ! Ce graphique de vous permettra de mieux comprendre la répartition des sinistres dans la région, choissisez un sinistre et analysez le résultat.", "Sinistres et catastrophes", 2);
+            Card c3 = new("https://cloudfront-eu-central-1.images.arcpublishing.com/leparisien/TF3MKSFN3JW4NW4GALBJ2DL3MQ.jpg", "Avec les enjeux du réchauffement climatique, de nombreux nouveaux sinistres existent désormais au sein de la Région, cela peut concerner jusqu'à 5000 communes pour certaines ! Ce graphique de vous permettra de mieux comprendre la fréquence des sinistres dans la région, choissisez un sinistre et analysez le résultat.", "Fréquences des catastrophes", 3);
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
             cards.Add(c);
             cards.Add(c2);
             cards.Add(c3);

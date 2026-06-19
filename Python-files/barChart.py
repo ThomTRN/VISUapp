@@ -6,6 +6,7 @@ import sys
 
 # Configuration connexion SQL Server
 <<<<<<< HEAD
+<<<<<<< HEAD
 PASSWORD = "97exdweq"
 SERVER = "info-mssql-etd"
 USER = "etd07"
@@ -22,6 +23,8 @@ def DBConnection():
     try:
         engine = sa.create_engine(f'mssql+pymssql://{USER}:{PASSWORD}@{SERVER}/{DATABASE}')
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 MOT_DE_PASSE = "97exdweq"
 SERVEUR = "info-mssql-etd"
 UTILISATEUR = "etd07"
@@ -37,7 +40,10 @@ def connexionBD():
     """Établit la connexion à la base de données"""
     try:
         engine = sa.create_engine(f'mssql+pymssql://{UTILISATEUR}:{MOT_DE_PASSE}@{SERVEUR}/{BASE_DE_DONNEES}')
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         conn = engine.connect()
         return conn, engine
     except Exception as e:
@@ -50,6 +56,7 @@ def connexionBD():
 
 #1.1.1
 <<<<<<< HEAD
+<<<<<<< HEAD
 def barChart_gasparByDepartment(connection):
     """Number of events (RISK ONLY) by department"""
     query = """
@@ -58,6 +65,11 @@ def graphiqueBarre_gasparParDepartement(connexion):
     """Nombre d'événements (RISQUE SEULEMENT) par département"""
     requete = """
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+def graphiqueBarre_gasparParDepartement(connexion):
+    """Nombre d'événements (RISQUE SEULEMENT) par département"""
+    requete = """
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT dept.GEO_NOM AS DEPARTEMENT_NOM, COUNT(evt.EVT_ID) AS nbEvenementsTotal
     FROM T_EVENEMENT_EVT AS evt
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS com ON evt.GEO_ID = com.GEO_ID
@@ -68,6 +80,7 @@ def graphiqueBarre_gasparParDepartement(connexion):
     """
     
 <<<<<<< HEAD
+<<<<<<< HEAD
     data = pd.read_sql(query, connection)
     if data.empty:
         print(f"Aucune donnée")
@@ -75,19 +88,25 @@ def graphiqueBarre_gasparParDepartement(connexion):
     
     pivotData = data.pivot_table(
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     donnees = pd.read_sql(requete, connexion)
     if donnees.empty:
         print(f"Aucune donnée")
         return
     
     donneesPivot = donnees.pivot_table(
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         index='DEPARTEMENT_NOM', 
         values='nbEvenementsTotal', 
         fill_value=0
     )
     
     #PARTIE GENERATION GRAPHIQUE
+<<<<<<< HEAD
 <<<<<<< HEAD
     pivotData = pivotData.sort_values(by='nbEvenementsTotal', ascending=False)
     figure, axis = plt.subplots(figsize=(12, 6))
@@ -97,10 +116,16 @@ def graphiqueBarre_gasparParDepartement(connexion):
     figure, axe = plt.subplots(figsize=(12, 6))
     donneesPivot.plot(kind='bar', ax=axe)
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+    donneesPivot = donneesPivot.sort_values(by='nbEvenementsTotal', ascending=False)
+    figure, axe = plt.subplots(figsize=(12, 6))
+    donneesPivot.plot(kind='bar', ax=axe)
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     plt.title("Nombre d'événements (risques) par département :")
     plt.tight_layout()
     
     #PARTIE ENREGISTREMNT
+<<<<<<< HEAD
 <<<<<<< HEAD
     path = os.path.join(OUTPUT_DIRECTORY, 'BarChart_GASPAR_NbEvenementsParDepartement.png')
     plt.savefig(path)
@@ -112,6 +137,8 @@ def barChart_gasparByMunicipalityDepartment(connection, departmentCode):
     """Number of events (RISK ONLY) by municipality of a department"""
     query = f"""
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     chemin = os.path.join(DOSSIER_SORTIE, 'BarChart_GASPAR_NbEvenementsParDepartement.png')
     plt.savefig(chemin)
     plt.close()
@@ -121,21 +148,29 @@ def barChart_gasparByMunicipalityDepartment(connection, departmentCode):
 def graphiqueBarre_gasparParCommuneDepartement(connexion, codeDepartement):
     """Nombre d'événements (RISQUE SEULEMENT) par commune d'un département"""
     requete = f"""
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT TOP 30 T_ZONE_GEOGRAPHIQUE_GEO.GEO_NOM, COUNT(T_EVENEMENT_EVT.EVT_ID) as NombreEvenements
     FROM T_EVENEMENT_EVT
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO ON T_EVENEMENT_EVT.GEO_ID = T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO PARENT ON T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT = PARENT.GEO_ID
     WHERE T_ZONE_GEOGRAPHIQUE_GEO.GEO_TYPE = 'Commune' 
 <<<<<<< HEAD
+<<<<<<< HEAD
         AND PARENT.GEO_ID = {departmentCode}
 =======
         AND PARENT.GEO_ID = {codeDepartement}
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+        AND PARENT.GEO_ID = {codeDepartement}
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     GROUP BY T_ZONE_GEOGRAPHIQUE_GEO.GEO_NOM
     ORDER BY NombreEvenements DESC
     """
     
+<<<<<<< HEAD
 <<<<<<< HEAD
     data = pd.read_sql(query, connection)
     if data.empty:
@@ -144,18 +179,24 @@ def graphiqueBarre_gasparParCommuneDepartement(connexion, codeDepartement):
     
     pivotData = data.pivot_table(
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     donnees = pd.read_sql(requete, connexion)
     if donnees.empty:
         print(f"Aucune donnée")
         return
     
     donneesPivot = donnees.pivot_table(
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         index='GEO_NOM', 
         values='NombreEvenements', 
         fill_value=0
     )
     
+<<<<<<< HEAD
 <<<<<<< HEAD
     pivotData = pivotData.sort_values(by='NombreEvenements', ascending=False)
     figure, axis = plt.subplots(figsize=(12, 6))
@@ -174,6 +215,8 @@ def barChart_disastersByDepartment(connection, startDate, endDate):
     """Number of events (RISK ONLY) by department"""
     query = f"""
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     donneesPivot = donneesPivot.sort_values(by='NombreEvenements', ascending=False)
     figure, axe = plt.subplots(figsize=(12, 6))
     donneesPivot.plot(kind='bar', ax=axe)
@@ -190,7 +233,10 @@ def barChart_disastersByDepartment(connection, startDate, endDate):
 def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     """Nombre d'événements (RISQUE SEULEMENT) par département"""
     requete = f"""
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT dept.GEO_NOM AS DEPARTEMENT_NOM, evt.EVT_VALEUR AS TypeCatastrophe, COUNT(evt.EVT_ID) AS Quantite 
     FROM T_EVENEMENT_EVT AS evt
     INNER JOIN T_INDICATEUR_IND AS ind ON evt.IND_ID = ind.IND_ID AND ind.IND_TYPE = 'Catastrophe' 
@@ -198,16 +244,22 @@ def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS dept ON com.GEO_ID_PARENT = dept.GEO_ID
     INNER JOIN T_PERIODE_PRD AS prd ON evt.PRD_ID = prd.PRD_ID 
 <<<<<<< HEAD
+<<<<<<< HEAD
         AND prd.PRD_DATE_DEBUT >= '{startDate}' 
         AND prd.PRD_DATE_DEBUT <= '{endDate}'
 =======
         AND prd.PRD_DATE_DEBUT >= '{dateDéb}' 
         AND prd.PRD_DATE_DEBUT <= '{dateFin}'
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+        AND prd.PRD_DATE_DEBUT >= '{dateDéb}' 
+        AND prd.PRD_DATE_DEBUT <= '{dateFin}'
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     GROUP BY dept.GEO_NOM, evt.EVT_VALEUR
     ORDER BY dept.GEO_NOM ASC;
     """
     
+<<<<<<< HEAD
 <<<<<<< HEAD
     data = pd.read_sql(query, connection)
     if data.empty:
@@ -216,13 +268,18 @@ def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     
     pivotData = data.pivot_table(
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     donnees = pd.read_sql(requete, connexion)
     if donnees.empty:
         print("Aucune donnée disponible pour cette période.")
         return
     
     donneesPivot = donnees.pivot_table(
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
         index='DEPARTEMENT_NOM', 
         columns='TypeCatastrophe', 
         values='Quantite', 
@@ -230,6 +287,7 @@ def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     )
     
     # PARTIE GENERATION GRAPHIQUE
+<<<<<<< HEAD
 <<<<<<< HEAD
     figure, axis = plt.subplots(figsize=(14, 7))
     pivotData.plot(kind='bar', ax=axis, width=0.8)
@@ -247,6 +305,8 @@ def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     plt.close()
     print(f"{path}")
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     figure, axe = plt.subplots(figsize=(14, 7))
     donneesPivot.plot(kind='bar', ax=axe, width=0.8)
     
@@ -262,12 +322,16 @@ def graphiqueBarre_catastrophesParDepartement(connexion, dateDéb, dateFin):
     plt.savefig(chemin)
     plt.close()
     print(f"{chemin}")
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 
 #------------------------------------
 # 1.2. METEO
 #------------------------------------
 #1.2.1
+<<<<<<< HEAD
 <<<<<<< HEAD
 def barChart_weatherByDepartment(connection, indicatorName, startDate, endDate):
     """Average value of a weather indicator by department"""
@@ -277,11 +341,17 @@ def graphiqueBarre_meteoParDepartement(connexion, nomIndicateur, dateDéb, dateF
     """Valeur moyenne d'un indicateur météo par département"""
     requete = f"""
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+def graphiqueBarre_meteoParDepartement(connexion, nomIndicateur, dateDéb, dateFin):
+    """Valeur moyenne d'un indicateur météo par département"""
+    requete = f"""
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT dept.GEO_NOM AS DEPARTEMENT_NOM, AVG(msr.MSR_VALEUR) AS ValeurMoyenne
     FROM T_MESURE_MSR AS msr
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS com ON msr.GEO_ID = com.GEO_ID
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS dept ON com.GEO_ID_PARENT = dept.GEO_ID
     INNER JOIN T_INDICATEUR_IND AS ind ON msr.IND_ID = ind.IND_ID
+<<<<<<< HEAD
 <<<<<<< HEAD
     WHERE dept.GEO_TYPE = 'Departement' AND ind.IND_TYPE = '{indicatorName}' AND msr.MSR_DATE >= '{startDate}-01-01' AND msr.MSR_DATE <= '{endDate}-01-01'
     GROUP BY dept.GEO_NOM 
@@ -316,6 +386,8 @@ def barChart_weatherByMunicipalityDepartment(connection, departmentCode, indicat
     """Average value of a weather indicator by municipality of a department"""
     query = f"""
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     WHERE dept.GEO_TYPE = 'Departement' AND ind.IND_TYPE = '{nomIndicateur}' AND msr.MSR_DATE >= '{dateDéb}-01-01' AND msr.MSR_DATE <= '{dateFin}-01-01'
     GROUP BY dept.GEO_NOM 
     ORDER BY ValeurMoyenne DESC;
@@ -348,12 +420,16 @@ def barChart_weatherByMunicipalityDepartment(connection, departmentCode, indicat
 def graphiqueBarre_meteoParCommuneDepartement(connexion, codeDepartement, nomIndicateur, dateDéb, dateFin):
     """Valeur moyenne d'un indicateur météo par commune d'un département"""
     requete = f"""
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT TOP 30 com.GEO_NOM AS COMMUNE_NOM, AVG(msr.MSR_VALEUR) AS ValeurMoyenne
     FROM T_MESURE_MSR AS msr
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS com ON msr.GEO_ID = com.GEO_ID
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS dept ON com.GEO_ID_PARENT = dept.GEO_ID
     INNER JOIN T_INDICATEUR_IND AS ind ON msr.IND_ID = ind.IND_ID
+<<<<<<< HEAD
 <<<<<<< HEAD
     WHERE com.GEO_TYPE = 'Commune' AND dept.GEO_ID = '{departmentCode}' AND ind.IND_TYPE = '{indicatorName}' AND msr.MSR_DATE >= '{startDate}-01-01' AND msr.MSR_DATE <= '{endDate}-01-01'
     GROUP BY com.GEO_NOM 
@@ -383,6 +459,8 @@ def graphiqueBarre_meteoParCommuneDepartement(connexion, codeDepartement, nomInd
     plt.close()
     print(f"{path}")
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     WHERE com.GEO_TYPE = 'Commune' AND dept.GEO_ID = '{codeDepartement}' AND ind.IND_TYPE = '{nomIndicateur}' AND msr.MSR_DATE >= '{dateDéb}-01-01' AND msr.MSR_DATE <= '{dateFin}-01-01'
     GROUP BY com.GEO_NOM 
     ORDER BY ValeurMoyenne DESC;
@@ -410,13 +488,17 @@ def graphiqueBarre_meteoParCommuneDepartement(connexion, codeDepartement, nomInd
     plt.savefig(chemin)
     plt.close()
     print(f"{chemin}")
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
 
 #------------------------------------
 # 1.3 QUALITE AIR
 #------------------------------------
 
 #1.3.1
+<<<<<<< HEAD
 <<<<<<< HEAD
 def barChart_airQualityByMunicipalityDepartment(connection, pollutantName, departmentCode, threshold, startDate, endDate):
     """Average index of a pollutant by department"""
@@ -426,11 +508,17 @@ def graphiqueBarre_qualiteAirParDepartement(connexion, nomPolluant, codeDepartem
     """Indice moyen d'un polluant par département"""
     requete = f"""
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+def graphiqueBarre_qualiteAirParDepartement(connexion, nomPolluant, codeDepartement, seuil, dateDéb, dateFin):
+    """Indice moyen d'un polluant par département"""
+    requete = f"""
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     SELECT TOP 30 com.GEO_NOM AS COMMUNE_NOM, COUNT(msr.MSR_ID) AS NbJoursDepassement
     FROM T_MESURE_MSR AS msr
     INNER JOIN T_ZONE_GEOGRAPHIQUE_GEO AS com ON msr.GEO_ID = com.GEO_ID
     INNER JOIN T_INDICATEUR_IND AS ind ON msr.IND_ID = ind.IND_ID
     WHERE com.GEO_TYPE = 'commune'
+<<<<<<< HEAD
 <<<<<<< HEAD
     AND com.GEO_ID_PARENT = '{departmentCode}'
     AND ind.IND_TYPE = '{pollutantName}'
@@ -438,16 +526,22 @@ def graphiqueBarre_qualiteAirParDepartement(connexion, nomPolluant, codeDepartem
     AND msr.MSR_DATE >= '{startDate}-01-01'
     AND msr.MSR_DATE <= '{endDate}-01-01'
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     AND com.GEO_ID_PARENT = '{codeDepartement}'
     AND ind.IND_TYPE = '{nomPolluant}'
     AND msr.MSR_VALEUR >= {seuil}
     AND msr.MSR_DATE >= '{dateDéb}-01-01'
     AND msr.MSR_DATE <= '{dateFin}-01-01'
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     GROUP BY com.GEO_NOM
     ORDER BY NbJoursDepassement DESC;
     """
     
+<<<<<<< HEAD
 <<<<<<< HEAD
     data = pd.read_sql(query, connection)
     if data.empty:
@@ -491,6 +585,8 @@ def main():
     
     connection.close()
 =======
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     donnees = pd.read_sql(requete, connexion)
     if donnees.empty:
         print(f"Aucune donnée ou aucune valeur trouvée entre {dateDéb} et {dateFin}")
@@ -532,7 +628,10 @@ def main():
     graphiqueBarre_qualiteAirParDepartement(connexion, 'code_pm25', "24", 2, 2000, 2026)
         
     connexion.close()
+<<<<<<< HEAD
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
     engine.dispose()
         
     print("\nTerminé !\n")
@@ -540,7 +639,11 @@ def main():
 
 if __name__ == "__main__":
 <<<<<<< HEAD
+<<<<<<< HEAD
     main()
 =======
     main()
 >>>>>>> 1740894 (final C# update, all python are functionnal inside)
+=======
+    main()
+>>>>>>> fc2ad1df0c55a83da3413464b201fa0e9891f883
