@@ -30,16 +30,16 @@ psw = "97exdwea"
 database = "Eq7_BDSaeFinal_Test"
 engine = sa.create_engine(f'mssql+pymssql://{user}:{psw}@{server}/{database}')
 
-# #We clean our database to repopulate it : 
+# We empty our database to repopulate it : 
 
 tables_names = ["T_MESURE_MSR","T_EVENEMENT_EVT","T_INDICATEUR_IND","T_PERIODE_PRD"]
 
 
 for table in tables_names:
 
-    cleaning = text(f"DELETE FROM {table}")
+    emptying = text(f"DELETE FROM {table}")
     with engine.connect() as conn:
-        conn.execute(cleaning)
+        conn.execute(emptying)
         conn.commit()
 
 sql_delete = text("""DELETE FROM T_ZONE_GEOGRAPHIQUE_GEO WHERE GEO_TYPE='commune'""")
@@ -49,7 +49,7 @@ with engine.connect() as conn:
     conn.execute(sql_delete)
     conn.commit()
 
-# La requête avec des paramètres nommés (:id, :type, etc.)
+# The query with named parameters (:id, :type, etc.)
 
 sql = text("""
     INSERT INTO T_ZONE_GEOGRAPHIQUE_GEO (GEO_ID, GEO_TYPE, GEO_NOM, GEO_ID_PARENT) 
@@ -69,7 +69,7 @@ for i in range(len(base_departement['GEO_ID'])):
         })
         conn.commit()
 
-# #Remplissage de la base avec cette fois les villes à partir de la base_pollution_finale
+# Populating the database with cities starting from base_pollution_finale
 
 sql = text("""INSERT INTO T_ZONE_GEOGRAPHIQUE_GEO (GEO_ID, GEO_TYPE, GEO_NOM, GEO_ID_PARENT) 
     VALUES (:id, :type, :nom, :parent_id)""")
@@ -88,6 +88,8 @@ for i in range(len(communes_uniques)):
             "parent_id": str(geo_id_parent)
         })
         conn.commit()
+
+# Insertion of the various pollutant indicators
 list_index = {}
 sql = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE, IND_UNITE) VALUES (:type, :unit)""")
 for i in base_pollution.columns:
@@ -108,7 +110,9 @@ for i in base_pollution.columns:
             conn.commit() 
             list_index[i]=variable    
 
-print("Insertion indcateur pollution")
+print("Insertion indicateur pollution")
+
+# Insertion of the 'risk' type
 
 sql = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE) VALUES ('Risque')""")
 sql_select_single = text("""SELECT IND_ID FROM T_INDICATEUR_IND WHERE IND_TYPE = 'Risque'""")
@@ -118,6 +122,7 @@ with engine.connect() as conn:
     variable = conn.execute(sql_select_single).scalar()
     conn.commit()
 
+# Risk insertion
 
 for i in range(len(base_risque['cod_commune'])):
     sql = text("""INSERT INTO T_EVENEMENT_EVT (EVT_VALEUR, EVT_TITRE,IND_ID,GEO_ID , PRD_ID) VALUES (:valeur, null, :ind, :geo, null) """)
@@ -137,8 +142,9 @@ sql = text("""INSERT INTO T_INDICATEUR_IND (IND_TYPE) VALUES ('Catastrophe')""")
 with engine.connect() as conn:
     conn.execute(sql)
     conn.commit()
-    
-    
+
+# Inserting periods   
+ 
 base_temporaire = base_catastrophe.drop_duplicates(subset=['date_debut', 'date_fin'], keep='first')
 base_temporaire = base_temporaire.reset_index(drop=True)
 for i in range(len(base_temporaire['code_commune'])):
@@ -157,7 +163,7 @@ with engine.connect() as conn:
 with engine.connect() as conn:
     for i in range(len(base_catastrophe['code_commune'])):        
         sql = text("""INSERT INTO T_EVENEMENT_EVT (EVT_VALEUR, EVT_TITRE, IND_ID, GEO_ID, PRD_ID) VALUES (:valeur, :titre, :ind, :geo , :prd)""")
-        #CHANGE
+        
         periode = conn.execute(text("""SELECT PRD_ID FROM T_PERIODE_PRD WHERE PRD_DATE_DEBUT=:debut AND PRD_DATE_FIN=:fin"""),{
             "debut": base_catastrophe["date_debut"][i],
             "fin": base_catastrophe["date_fin"][i]
@@ -189,7 +195,7 @@ with engine.connect() as conn:
     conn.execute(wind)
     conn.commit()
 
-
+# Insertion of various indicators
 
 list_index_meteo = {}
 unit_list = ['Pluviométrie', 'Température Moyenne', 'Vitesse Moyenne du vent']
@@ -214,7 +220,7 @@ with engine.connect() as conn:
         valid_geo_ids.add(str(row.GEO_ID))
         
         
-
+# Insertion of rainfall, average temperature and average wind speed
 
 params = []
 with engine.connect() as conn:
@@ -257,7 +263,7 @@ with engine.connect() as conn:
 
 print("Ajout météo")
 
-#Pour base météo other : 
+# Insertion of various indicators
 
 
 
@@ -289,7 +295,7 @@ sql_insert = text("""
 
 
 
- # 1. Hauteur de neige tombée.
+ # Insertion of height of snowfall and thunderstorm.
 
 
 with engine.connect() as conn:
@@ -301,7 +307,7 @@ with engine.connect() as conn:
         if geo_id not in valid_geo_ids:
             continue
 
-        # 1. Neige
+        # 1. Snow
         value_snow = row.HNEIGEF
         if pandas.notna(value_snow):
             params.append({
@@ -311,7 +317,7 @@ with engine.connect() as conn:
                 "date": date_ech
             })
 
-        # 2. Orage
+        # 2. Thunderstorm
         value_storm = row.ORAG
         if pandas.notna(value_storm):
             params.append({
@@ -334,6 +340,8 @@ sql = text("""
     INSERT INTO T_MESURE_MSR (IND_ID, GEO_ID, MSR_VALEUR, MSR_DATE) 
     VALUES (:ind_id, :geo_id, :value, :date) 
 """)
+
+# Insertion of air quality measurements
 
 params = []
 
