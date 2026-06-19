@@ -15,27 +15,49 @@ args = []
 sql_radar = []
 colors = ['#2b5c8f', "#F79413", "#D10404", "#0CB837"]
 
-if (len(sys.argv) == 0):
+if (len(sys.argv) == 1):
     print("Oubliez pas les arguments...")
 
 #Put an args to an array so we can use it later
 for i in range (1, len(sys.argv)):
     args.append(sys.argv[i])
 
+min = args[0]
+max = args[1]
+zone = args[2]
+geoZone = args[3]
+depZone = args[4]
+
+labelZone = [zone, "Nouvelle Aquitaine"]
+
 #Loading of data
-for i in range (0, len(args)):
-    prenom = args[i].split("*")[0] #NB: Change the variables names when the DB is finalized
-    nom = args[i].split("*")[1] #NB: Change the variables names when the DB is finalized.
-    sql_radar.append(f"""
-SELECT TypeOeuvre.libelléType AS Categorie, COUNT(Composition.codeComposition) AS NombreCompositions
-FROM Musicien
-INNER JOIN Composer ON Musicien.codeMusicien = Composer.codeMusicien
-INNER JOIN Oeuvre ON Composer.codeOeuvre = Oeuvre.codeOeuvre
-INNER JOIN Composition ON Oeuvre.codeOeuvre = Composition.codeOeuvre
-INNER JOIN TypeOeuvre ON Oeuvre.codeType = TypeOeuvre.codeType
-WHERE nomMusicien LIKE '%{nom}' AND prénomMusicien LIKE '%{prenom}' AND TypeOeuvre.libelléType != 'Inconnu'
-GROUP BY TypeOeuvre.codeType, TypeOeuvre.libelléType
+match geoZone:
+    case "Communal":
+        sql_radar.append(f"""
+SELECT AVG(MSR_VALEUR) as MoyenneValeur, T_INDICATEUR_IND.IND_TYPE as Categorie
+FROM dbo.T_MESURE_MSR
+INNER JOIN .T_INDICATEUR_IND ON dbo.T_MESURE_MSR.IND_ID = .T_INDICATEUR_IND.IND_ID
+INNER JOIN dbo.T_ZONE_GEOGRAPHIQUE_GEO ON T_MESURE_MSR.GEO_ID = T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID
+WHERE year(MSR_DATE) <= {max} AND year(MSR_DATE) > {min} AND T_ZONE_GEOGRAPHIQUE_GEO.GEO_NOM = '{zone}'  
+AND T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT = {depZone}
+AND T_INDICATEUR_IND.IND_TYPE != 'Pluviométrie' AND T_INDICATEUR_IND.IND_TYPE != 'Orage' AND T_INDICATEUR_IND.IND_TYPE != 'Température Moyenne'
+AND T_INDICATEUR_IND.IND_TYPE != 'Hauteur de Neige' AND T_INDICATEUR_IND.IND_TYPE != 'Vitesse Moyenne du vent'
+GROUP BY T_INDICATEUR_IND.IND_TYPE
+ORDER BY T_INDICATEUR_IND.IND_TYPE
 """)
+    case "Departemental":
+        sql_radar.append(f"""
+SELECT AVG(MSR_VALEUR) as MoyenneValeur, T_INDICATEUR_IND.IND_TYPE as Categorie
+FROM dbo.T_MESURE_MSR
+INNER JOIN .T_INDICATEUR_IND ON dbo.T_MESURE_MSR.IND_ID = .T_INDICATEUR_IND.IND_ID
+INNER JOIN dbo.T_ZONE_GEOGRAPHIQUE_GEO ON T_MESURE_MSR.GEO_ID = T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID
+WHERE year(MSR_DATE) <= {max} AND year(MSR_DATE) > {min} AND T_ZONE_GEOGRAPHIQUE_GEO.GEO_ID_PARENT = {depZone}
+AND T_INDICATEUR_IND.IND_TYPE != 'Pluviométrie' 
+AND T_INDICATEUR_IND.IND_TYPE != 'Orage' AND T_INDICATEUR_IND.IND_TYPE != 'Température Moyenne' AND T_INDICATEUR_IND.IND_TYPE != 'Hauteur de Neige' 
+AND T_INDICATEUR_IND.IND_TYPE != 'Vitesse Moyenne du vent'
+GROUP BY T_INDICATEUR_IND.IND_TYPE
+ORDER BY T_INDICATEUR_IND.IND_TYPE
+  """)
     
 fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
 

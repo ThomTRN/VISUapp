@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic.Devices;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -15,9 +16,18 @@ namespace VISUApp
     public partial class GraphPopUp : Form
     {
         string id = "NAN";
+<<<<<<< HEAD
         int[] years;
         string[] cities;
         string[] departments;
+=======
+        string zone = "Régional";
+        string eventString = "Tempête";
+        string pythonFolder = "";
+        string position = "Nouvelle-Aquitaine";
+        string depId = "33";
+        string[] catastropheList = ["Inondations et/ou Coulées de Boue", "Chocs Mécaniques liés à l'action des Vagues", "Inondations Remontée Nappe", "Mouvement de Terrain", "Sécheresse" ];
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
 
         private readonly string cmdStr;
         private string tempFolder;
@@ -28,7 +38,7 @@ namespace VISUApp
         {
             InitializeComponent();
             this.id = id;
-            cmdStr = "cmd.exe";
+            cmdStr = "powershell.exe";
             pythonPath = "";
             tempFolder = @"C:/Temp/";
             Start();
@@ -63,16 +73,49 @@ namespace VISUApp
             switch (id)
             {
                 case "id1":
+<<<<<<< HEAD
                     yearMaxUpDown.Maximum = 2025;
+=======
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
                     fileName = "Graph-Radar.png";
                     string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
                     pythonPath = $"\"{scriptPath1}\" \"Antonio*Vivaldi\" \"Frédéric*Chopin\""; //the '*' split the name so if a name contains a ' ' or '-' it could be easier to split correctly
                     break;
                 case "id2":
-                    yearMaxUpDown.Maximum = 2016;
+                    positionTextBox.Visible = false;
+                    perimeterComboBox.Visible = false;
+                    label3.Visible = false;
+                    label2.Visible = false;
+                    label1.Visible = false;
+                    depComboBox.Visible = false;
+                    yearMaxUpDown.Visible = false;
+                    yearMinUpDown.Visible = false;
+
+                    eventComboBox.Enabled = true;
+                    eventComboBox.Visible = true;
+
+                    label4.Text = "Evenements";
                     fileName = "Graph-Sankey.png";
                     string scriptPath2 = Path.Combine(pythonFolder, "sankey_chart.py");
                     pythonPath = $"\"{scriptPath2}\" \"Requiem\"";
+                    break;
+                case "id3":
+                    positionTextBox.Visible = false;
+                    label4.Text = "Evenements";
+                    perimeterComboBox.SelectedIndex = 2;
+
+                    perimeterComboBox.Visible = false;
+                    label3.Visible = false;
+
+                    eventComboBox.Enabled = true;
+                    eventComboBox.Visible = true;
+                    eventComboBox.Items.Clear();
+                    foreach (string s in catastropheList)
+                    {
+                        eventComboBox.Items.Add(s);
+                    }
+                    eventComboBox.Text = eventComboBox.Items[0].ToString();
+                    fileName = "scatterPlot.png";
                     break;
                 default:
                     break;
@@ -95,13 +138,20 @@ namespace VISUApp
 
         private void perimeterComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (perimeterComboBox.SelectedIndex == 0)
+            if (perimeterComboBox.SelectedIndex == 1)
             {
+                depComboBox.Enabled = true;
                 positionTextBox.Enabled = false;
+            }
+            else if (perimeterComboBox.SelectedIndex == 2)
+            {
+                depComboBox.Enabled = true;
+                positionTextBox.Enabled = true;
             }
             else
             {
-                positionTextBox.Enabled = true;
+                depComboBox.Enabled = false;
+                positionTextBox.Enabled = false;
             }
         }
 
@@ -112,13 +162,48 @@ namespace VISUApp
 
         private void generationButton_Click(object sender, EventArgs e)
         {
+            position = positionTextBox.Text;
+            zone = perimeterComboBox.Text;
+            if (position == "")
+            {
+                position = depComboBox.Text.Split(' ')[2];
+            }
+            eventString = eventComboBox.Text;
+            depId = depComboBox.Text.Split(' ')[0];
             pythonLaunch();
         }
 
         private void pythonLaunch()
         {
             Process cmd = GenerateCmd();
+<<<<<<< HEAD
             CmdAction("python " + pythonPath, cmd);
+=======
+
+            switch (id)
+            {
+                case "id1":
+                    string scriptPath1 = Path.Combine(pythonFolder, "radar_chart_air.py");
+                    pythonPath = $"'{scriptPath1}' '{yearMinUpDown.Value}' '{yearMaxUpDown.Value}' '{position}' '{zone}' '{depId}'";
+                    break;
+                case "id2":
+                    string scriptPath2 = Path.Combine(pythonFolder, "sankey_chart.py");
+                    pythonPath = $"'{scriptPath2}' '{eventString}'";
+                    break;
+                case "id3":
+                    string scriptPath3 = Path.Combine(pythonFolder, "scatterPlot.py");
+                    pythonPath = $"'{scriptPath3}' '{position}' '{eventComboBox.Text}' '{yearMinUpDown.Value}' '{yearMaxUpDown.Value}'";
+                    break;
+            }
+
+            MessageBox.Show(pythonPath);
+
+            cmd.StartInfo.Arguments = $"-Command \"$OutputEncoding = [System.Text.Encoding]::UTF8; python {pythonPath}\"";
+
+            cmd.Start();
+
+            CmdAction(cmd);
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
             ChangeImage();
         }
 
@@ -131,14 +216,20 @@ namespace VISUApp
             cmd.StartInfo.StandardOutputEncoding = Encoding.UTF8;
             cmd.StartInfo.StandardErrorEncoding = Encoding.UTF8;
 
+<<<<<<< HEAD
             cmd.StartInfo.FileName = cmdStr;
             cmd.StartInfo.RedirectStandardInput = true;
+=======
+            cmd.StartInfo.FileName = cmdStr; // powershell.exe
+
+            cmd.StartInfo.RedirectStandardInput = false;
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
             cmd.StartInfo.RedirectStandardOutput = true;
             cmd.StartInfo.RedirectStandardError = true;
 
             cmd.StartInfo.CreateNoWindow = true;
             cmd.StartInfo.UseShellExecute = false;
-            cmd.Start();
+
             return cmd;
         }
 
@@ -147,8 +238,9 @@ namespace VISUApp
             graphPictureBox.ImageLocation = tempFolder + fileName;
         }
 
-        private static void CmdAction(string line, Process cmd)
+        private static void CmdAction(Process cmd)
         {
+<<<<<<< HEAD
             cmd.StandardInput.WriteLine("chcp 65001");
 
 
@@ -157,10 +249,25 @@ namespace VISUApp
             cmd.StandardInput.Flush();
             cmd.StandardInput.Close();
 
+=======
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
             string output = cmd.StandardOutput.ReadToEnd();
             string error = cmd.StandardError.ReadToEnd();
 
             cmd.WaitForExit();
+<<<<<<< HEAD
+=======
+
+            if (!string.IsNullOrWhiteSpace(error) && error.Contains("Traceback"))
+            {
+                string messageComplet = $"Sortie console Python :\n{output}\n\nDétail de l'erreur :\n{error}";
+
+                MessageBox.Show(messageComplet,
+                                "Erreur Python",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+            }
+>>>>>>> 1740894 (final C# update, all python are functionnal inside)
         }
     }
 }
