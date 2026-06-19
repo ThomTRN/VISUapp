@@ -179,8 +179,6 @@ namespace VISUApp
                     break;
             }
 
-            MessageBox.Show(pythonPath);
-
             cmd.StartInfo.Arguments = $"-Command \"$OutputEncoding = [System.Text.Encoding]::UTF8; python {pythonPath}\"";
 
             cmd.Start();
