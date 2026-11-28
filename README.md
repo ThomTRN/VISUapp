@@ -140,7 +140,7 @@ Le fichier `Tests.py` vérifie les diagrammes en barres générés par `barChart
 | Ylan | Modélisation de la base, sélection des données, scripts de remplissage, régression linéaire |
 | Thomas R. | Scripts de nettoyage et de remplissage de la base |
 | Mouad | Scripts de génération des graphiques |
-| Zakaria | Application C# (VISUApp) |
+| Zakaria | Application C# (VISUApp), scripts de génération des graphiques |
 
 La gestion de projet a été menée par toute l'équipe. Les documents produits sont disponibles dans le dossier [`Gestion-de-projet/`](Gestion-de-projet/) :
 
